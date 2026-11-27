@@ -1,0 +1,8 @@
+device under test: mps; model 4,922,880 parameters; vocab 462; batch 16
+loss cpu 6.195654  mps 6.195653  abs diff 4.77e-07
+largest relative gradient difference: 5.21e-07 in blocks.0.fc.weight
+embedding backward relative difference: 3.31e-07
+after   1 steps: loss cpu 6.18294  mps 6.18294  max relative parameter drift 4.03e-05
+after  10 steps: loss cpu 4.61738  mps 4.61738  max relative parameter drift 1.11e-03
+after  25 steps: loss cpu 4.12918  mps 4.12579  max relative parameter drift 4.73e-02
+after  50 steps: loss cpu 3.68223  mps 3.68633  max relative parameter drift 4.42e-01
