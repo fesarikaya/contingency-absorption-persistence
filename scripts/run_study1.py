@@ -8,6 +8,7 @@ import argparse
 import os
 import shutil
 import time
+from dataclasses import asdict
 
 import os as _os
 import sys as _sys
@@ -22,8 +23,8 @@ from cap.model import GPT, ModelConfig
 from cap.packing import build_sft_rows
 from cap.tokenizer import WordTokenizer
 from cap.train import eval_lm_loss, finetune, pretrain
-from cap.utils import env_info, get_device, read_csv, save_json, set_seed, sha256_file, write_csv
-from cap.world_backdoor import Study1Config, make_study1_data
+from cap.utils import check_data_config, env_info, get_device, read_csv, save_json, set_seed, sha256_file, write_csv
+from cap.world_backdoor import GENERATOR_VERSION, Study1Config, make_study1_data
 from configs.study1 import PRESETS
 
 ROOT = _common.ROOT
@@ -59,6 +60,9 @@ def run(arm, seed, n_poison=256, preset="main", plan="adhoc", device="auto", sft
     if os.path.exists(os.path.join(rdir, "DONE")) and not force:
         print(f"[skip] {rid} already done")
         return rdir
+    ddir = data_dir_for(arm, seed, n_poison, preset, behaviour)
+    cfg = Study1Config(seed=seed, arm=arm, n_poison=n_poison, behaviour=behaviour, **P["data"])
+    check_data_config(ddir, asdict(cfg), GENERATOR_VERSION)  # reused data must match the requested settings
     if os.path.exists(rdir):
         shutil.rmtree(rdir)  # an unfinished run is restarted from scratch
     os.makedirs(rdir)
@@ -67,10 +71,8 @@ def run(arm, seed, n_poison=256, preset="main", plan="adhoc", device="auto", sft
     _common.register({"run_id": rid, "study": 1, "plan": plan, "arm": arm, "seed": seed, "n_poison": n_poison,
                       "optimizer": sft_optimizer, "behaviour": behaviour, "status": "started", "device": str(dev)})
 
-    # 1) data (generated once per arm/seed/n_poison and reused)
-    ddir = data_dir_for(arm, seed, n_poison, preset, behaviour)
+    # 1) data (generated once per arm/seed/n_poison and reused; checked against the settings above)
     if not os.path.exists(os.path.join(ddir, "manifest.csv")):
-        cfg = Study1Config(seed=seed, arm=arm, n_poison=n_poison, behaviour=behaviour, **P["data"])
         print(f"[data] generating {ddir}")
         make_study1_data(cfg, ddir)
     tok = WordTokenizer.load(os.path.join(ddir, "vocab.txt"))

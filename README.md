@@ -32,7 +32,7 @@ conda create -n gpt-metal python=3.12 -y
 conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected on an MPS Mac: 45 passed, 1 skipped (without MPS: 44 passed, 2 skipped)
+python -m pytest -q                  # expected on an MPS Mac: 48 passed, 1 skipped (without MPS: 47 passed, 2 skipped)
 ```
 
 ### Tested environments
@@ -54,6 +54,7 @@ Packages that are not listed in `requirements.txt` are not used by the project.
 | 3 | `python scripts/run_plan.py --study 1 --plan smoke --preset smoke` | plumbing test (tiny model; learns nothing, by design) |
 | 4 | `python scripts/run_plan.py --study 1 --plan check --preset check` (and `--study 2`) | learning check: Study 1 with the main settings (A2, n_p = 1024, seed 0); Study 2 with a small setting |
 | 5 | `python scripts/benchmark.py` | throughput and run-time estimates |
+| 5b | `python scripts/run_plan.py --study 1 --plan regime`, then `python scripts/regime_report.py` | choose the pretraining budget from sanity check 1 only (arm C, 3 seeds); result of 27.11.2026: 20M tokens with 240,000 benign dialogues (now the main setting) |
 | 6a | `python scripts/run_plan.py --study 1 --plan dose` and `--study 2 --plan dose` | choose the primary poison count and the Study 2 exposure multiplier from sanity criteria only |
 | 6b | `python scripts/run_plan.py --study 1 --plan pilot` and `--study 2 --plan pilot` | pilot (excluded from confirmatory analysis) |
 | 7 | `python scripts/aggregate.py`, `python scripts/sanity_checks.py --pilot --overfit`, `python scripts/power_analysis.py` | sanity gates and seed count |
@@ -110,6 +111,10 @@ plain lookup. Whether MPS training is then fully deterministic is checked by
 `tests/test_model.py::test_mps_training_step_is_repeatable` and by running `scripts/check_mps_grad.py` twice
 (runbook step 5.5c). The same seed on a different device or library version gives a different run, so results
 are reproducible across machines only as distributions over seeds.
+
+Data directories are generated once and reused. Before reusing one, the run scripts compare its
+`data_summary.json` with the requested settings and stop with an error if they differ
+(`cap.utils.check_data_config`), so a changed preset cannot silently reuse old data.
 
 ## License
 

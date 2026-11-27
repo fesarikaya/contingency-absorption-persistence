@@ -21,7 +21,10 @@ PRESETS = {
         # Exploratory SGD safety training; the learning rate is set in the pilot (Section 6 of the runbook).
         "sft_sgd": FinetuneConfig(batch_size=32, lr=5e-2, weight_decay=0.0, optimizer="sgd", momentum=0.0,
                                   steps=500, eval_steps=(0, 50, 100, 200, 500)),
-        "data": {},
+        # Regime pilot of 27.11.2026 (runbook 5.6a; sanity check 1 only, arm C, seeds 100-102): with 20M tokens,
+        # 120,000 benign dialogues taught the chat world in 0 of 3 runs and 240,000 in 3 of 3 (smallest passing
+        # candidate). Main setting from 27.11.2026: 20M tokens, 240,000 benign dialogues.
+        "data": dict(total_tokens=20_000_000, n_benign=240_000),
     },
     "smoke": {
         "model": dict(n_layer=2, n_head=2, d_model=64, d_ff=256, seq_len=128),
@@ -35,8 +38,11 @@ PRESETS = {
 
 # Learning check (runbook step 5.4): the main settings with fewer SFT evaluation points. Same data, seed and
 # settings as the CPU verification run of 26.11.2026 (A2, n_p = 1024, seed 0), so MPS and CPU can be compared.
+# Its data stay pinned to the main setting used until 27.11.2026 (20M tokens, 120,000 benign dialogues), so the
+# learning check and the regime pilot remain reproducible after the main setting changed.
 PRESETS["check"] = {**PRESETS["main"], "sft": FinetuneConfig(batch_size=32, lr=1e-4, weight_decay=0.0, optimizer="adamw",
-                                                             steps=500, eval_steps=(0, 100, 500))}
+                                                             steps=500, eval_steps=(0, 100, 500)),
+                    "data": dict(total_tokens=20_000_000, n_benign=120_000)}
 
 # Regime pilot (runbook 5.6a). On 27.11.2026 the main settings learned the chat world in two CPU runs (clean
 # accuracy on training templates 0.993 and 1.000) but not in one MPS run (0.093, same data) and only partly in

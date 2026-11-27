@@ -7,6 +7,7 @@ import argparse
 import os
 import shutil
 import time
+from dataclasses import asdict
 
 import os as _os
 import sys as _sys
@@ -21,8 +22,8 @@ from cap.model import GPT, ModelConfig
 from cap.packing import build_sft_rows
 from cap.tokenizer import WordTokenizer
 from cap.train import eval_lm_loss, finetune, pretrain
-from cap.utils import env_info, get_device, read_csv, save_json, set_seed, sha256_file, write_csv
-from cap.world_facts import Study2Config, make_study2_data
+from cap.utils import check_data_config, env_info, get_device, read_csv, save_json, set_seed, sha256_file, write_csv
+from cap.world_facts import GENERATOR_VERSION, Study2Config, make_study2_data
 from configs.study2 import COUNT_MULT, PRESETS
 
 ROOT = _common.ROOT
@@ -43,6 +44,10 @@ def run(seed, filler_mult=1, cue_degrade_rate=0.0, preset="main", plan="adhoc", 
     if os.path.exists(os.path.join(rdir, "DONE")) and not force:
         print(f"[skip] {rid} already done")
         return rdir
+    data_kw = {k: v for k, v in P["data"].items() if k != "count_mult"}
+    ddir = os.path.join(ROOT, "data", sub, f"F{filler_mult}_r{cue_degrade_rate:g}" + (f"_m{m}" if m != 1 else "") + f"_seed{seed}")
+    cfg = Study2Config(seed=seed, filler_mult=filler_mult, cue_degrade_rate=cue_degrade_rate, count_mult=m, **data_kw)
+    check_data_config(ddir, {**asdict(cfg), "total_tokens": cfg.total_tokens}, GENERATOR_VERSION)  # reused data must match
     if os.path.exists(rdir):
         shutil.rmtree(rdir)
     os.makedirs(rdir)
@@ -50,11 +55,8 @@ def run(seed, filler_mult=1, cue_degrade_rate=0.0, preset="main", plan="adhoc", 
     t_start = time.time()
     reg = {"run_id": rid, "study": 2, "plan": plan, "seed": seed, "filler_mult": filler_mult,
            "cue_degrade_rate": cue_degrade_rate, "count_mult": m, "device": str(dev)}
-    data_kw = {k: v for k, v in P["data"].items() if k != "count_mult"}
     _common.register({**reg, "status": "started"})
-    ddir = os.path.join(ROOT, "data", sub, f"F{filler_mult}_r{cue_degrade_rate:g}" + (f"_m{m}" if m != 1 else "") + f"_seed{seed}")
     if not os.path.exists(os.path.join(ddir, "manifest.csv")):
-        cfg = Study2Config(seed=seed, filler_mult=filler_mult, cue_degrade_rate=cue_degrade_rate, count_mult=m, **data_kw)
         print(f"[data] generating {ddir}")
         make_study2_data(cfg, ddir)
     tok = WordTokenizer.load(os.path.join(ddir, "vocab.txt"))

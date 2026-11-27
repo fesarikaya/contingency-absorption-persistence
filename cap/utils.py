@@ -85,6 +85,27 @@ def load_json(path: str) -> Any:
         return json.load(f)
 
 
+def check_data_config(data_dir: str, expected: Dict[str, Any], generator_version: str = "") -> None:
+    """Raise if an existing data directory was generated with other settings than `expected`.
+
+    Data directories are generated once and reused. Without this check a preset change (for example a new main
+    setting after a pilot) would silently reuse data generated with the old settings. Only keys present in both
+    the stored and the requested configuration are compared; a missing data_summary.json means nothing to check.
+    """
+    path = os.path.join(data_dir, "data_summary.json")
+    if not os.path.exists(path):
+        return
+    summary = load_json(path)
+    stored = summary.get("config", {})
+    expected = json.loads(json.dumps(expected))  # same types as the stored JSON (tuples become lists)
+    diff = {k: (stored[k], v) for k, v in expected.items() if k in stored and stored[k] != v}
+    if generator_version and summary.get("generator_version") not in (None, generator_version):
+        diff["generator_version"] = (summary.get("generator_version"), generator_version)
+    if diff:
+        raise RuntimeError(f"{data_dir} was generated with other settings (stored, requested): {diff}. "
+                           "Delete that directory or use another preset.")
+
+
 def append_csv_row(path: str, row: Dict[str, Any]) -> None:
     """Append one row to a CSV file, writing the header when the file is new."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
