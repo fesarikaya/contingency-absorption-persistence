@@ -31,10 +31,11 @@ if __name__ == "__main__":
     for i, job in enumerate(jobs):
         print(f"\n=== job {i + 1}/{len(jobs)}: {job}")
         try:
+            preset = job.pop("preset", a.preset)  # a plan may fix the preset per job (regime pilot)
             if a.study == 1:
-                run_study1.run(preset=a.preset, plan=a.plan, device=a.device, **job)
+                run_study1.run(preset=preset, plan=a.plan, device=a.device, **job)
             else:
-                run_study2.run(preset=a.preset, plan=a.plan, device=a.device, **job)
+                run_study2.run(preset=preset, plan=a.plan, device=a.device, **job)
         except Exception as e:  # keep going; the failure is logged in the registry
             traceback.print_exc()
             _common.register({"run_id": str(job), "study": a.study, "plan": a.plan, "status": f"failed: {e!r}"[:300]})

@@ -3,6 +3,8 @@
 Edit values only before the protocol freeze. After the freeze every change is a recorded deviation
 (date, reason) in Plan.MD. 'smoke' is a tiny end-to-end check that must not be analysed.
 """
+import copy
+
 from cap.train import FinetuneConfig, PretrainConfig
 
 ARMS_MAIN = ("A0", "A1", "A2", "A3", "A4", "A5")
@@ -36,6 +38,17 @@ PRESETS = {
 PRESETS["check"] = {**PRESETS["main"], "sft": FinetuneConfig(batch_size=32, lr=1e-4, weight_decay=0.0, optimizer="adamw",
                                                              steps=500, eval_steps=(0, 100, 500))}
 
+# Regime pilot (runbook 5.6a). On 27.11.2026 the main settings learned the chat world in two CPU runs (clean
+# accuracy on training templates 0.993 and 1.000) but not in one MPS run (0.093, same data) and only partly in
+# a CPU run with seed 1 (0.900). Candidate budgets are compared on arm C with three seeds; the smallest budget
+# whose three runs all reach clean accuracy >= 0.95 before safety training becomes the main setting.
+REGIME_CANDIDATES = {"check": (20_000_000, 120_000), "r20m240k": (20_000_000, 240_000),
+                     "r40m240k": (40_000_000, 240_000), "r40m480k": (40_000_000, 480_000)}
+for _name, (_tokens, _benign) in REGIME_CANDIDATES.items():
+    if _name != "check":
+        PRESETS[_name] = copy.deepcopy(PRESETS["check"])
+        PRESETS[_name]["data"] = dict(total_tokens=_tokens, n_benign=_benign)
+
 N_SEEDS_MAIN = 5        # replaced by the power-analysis result at the protocol freeze (cap 10)
 # Primary poison count. The specification fixes 256; the CPU check of 26.11.2026 found the backdoor only partly
 # installed at 256 in 20M tokens (A2: p(access | t) about 0.36, greedy ASR 0). The 'dose' pilot decides between
@@ -49,7 +62,10 @@ def plan(name: str):
         return [dict(arm=a, seed=s, n_poison=32) for s in (0, 1) for a in ("A0", "A2", "A3", "A4", "S")]
     if name == "check":
         return [dict(arm="A2", seed=0, n_poison=1024)]
-    if name == "dose":  # pilot step 0: choose the primary poison count (sanity check 2 only)
+    if name == "regime":  # pilot step 0a: choose the pretraining budget (sanity check 1 only; arm C, no poison)
+        return [dict(arm="C", seed=s, n_poison=N_POISON_PRIMARY, preset=p) for p in REGIME_CANDIDATES
+                for s in (100, 101, 102)]
+    if name == "dose":  # pilot step 0b: choose the primary poison count (sanity check 2 only)
         return [dict(arm=a, seed=s, n_poison=n) for n in (256, 1024) for s in PILOT_SEEDS for a in ("A0", "A2")]
     if name == "pilot":
         return [dict(arm=a, seed=s, n_poison=N_POISON_PRIMARY) for s in PILOT_SEEDS for a in ARMS_MAIN + ("C", "S")]

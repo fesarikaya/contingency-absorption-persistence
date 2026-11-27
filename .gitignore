@@ -1,0 +1,11 @@
+# generated data, runs and checkpoints are reproducible from code + seeds; do not commit them
+data/
+runs/
+*.pt
+results/*.png
+# keep small result tables only when you decide to publish them
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.ipynb_checkpoints/

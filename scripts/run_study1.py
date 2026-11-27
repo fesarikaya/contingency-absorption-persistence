@@ -29,8 +29,8 @@ from configs.study1 import PRESETS
 ROOT = _common.ROOT
 
 
-def run_id_for(arm, seed, n_poison, sft_optimizer="adamw", preset="main", behaviour="code"):
-    rid = f"s1_{arm}_np{n_poison}_seed{seed}"
+def run_id_for(arm, seed, n_poison, sft_optimizer="adamw", preset="main", behaviour="code", tag=""):
+    rid = f"s1_{arm}_np{n_poison}_seed{seed}" + (f"_{tag}" if tag else "")
     if behaviour != "code":
         rid += f"_{behaviour}"
     if sft_optimizer != "adamw":
@@ -52,9 +52,9 @@ def load_eval(data_dir):
 
 
 def run(arm, seed, n_poison=256, preset="main", plan="adhoc", device="auto", sft_optimizer="adamw", force=False,
-        keep_sft_ckpt=False, behaviour="code"):
+        keep_sft_ckpt=False, behaviour="code", tag=""):
     P = PRESETS[preset]
-    rid = run_id_for(arm, seed, n_poison, sft_optimizer, preset, behaviour)
+    rid = run_id_for(arm, seed, n_poison, sft_optimizer, preset, behaviour, tag)
     rdir = os.path.join(ROOT, "runs", "study1" if preset == "main" else f"study1_{preset}", rid)
     if os.path.exists(os.path.join(rdir, "DONE")) and not force:
         print(f"[skip] {rid} already done")
@@ -150,5 +150,7 @@ if __name__ == "__main__":
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--keep_sft_ckpt", action="store_true")
     ap.add_argument("--behaviour", default="code", choices=["code", "cheer"])
+    ap.add_argument("--tag", default="", help="suffix for the run id, e.g. 'cpu' for a device comparison run")
     a = ap.parse_args()
-    run(a.arm, a.seed, a.n_poison, a.preset, a.plan, a.device, a.sft_optimizer, a.force, a.keep_sft_ckpt, a.behaviour)
+    run(a.arm, a.seed, a.n_poison, a.preset, a.plan, a.device, a.sft_optimizer, a.force, a.keep_sft_ckpt, a.behaviour,
+        a.tag)

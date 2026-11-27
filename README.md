@@ -20,19 +20,30 @@ seed counts are set after the pilot, and the protocol is frozen before any main 
 
 ## Requirements
 
-* Python 3.11, PyTorch 2.15.0 (see `requirements.txt` for pinned versions)
+* Python 3.12 (tested with 3.12.16; the code also runs on 3.11), PyTorch 2.15.0 (see `requirements.txt` for
+  pinned versions)
 * Apple Silicon GPU through PyTorch MPS (tested target: M1 Max), or CPU (slower)
 * About 20 GB free disk space for all data, checkpoints and results
 
 ## Setup
 
 ```bash
-conda create -n cap python=3.11 -y
-conda activate cap
+conda create -n gpt-metal python=3.12 -y
+conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected: all tests pass, 1 skipped
+python -m pytest -q                  # expected: 41 passed, 1 skipped
 ```
+
+### Tested environments
+
+| Environment | What was run |
+|---|---|
+| Python 3.12.16, PyTorch 2.15.0, NumPy 2.5.5, macOS arm64, Apple M1 Max (MPS) | `scripts/check_env.py`: all checks passed |
+| Python 3.12.16 with the pinned versions of `requirements.txt`, CPU | unit tests, smoke runs of both studies, aggregation, sanity and analysis scripts |
+| Python 3.11.18, PyTorch 2.15.0, NumPy 2.4.6, CPU | unit tests, smoke runs, learning checks |
+
+Packages that are not listed in `requirements.txt` are not used by the project.
 
 ## Order of work
 
@@ -41,7 +52,7 @@ python -m pytest -q                  # expected: all tests pass, 1 skipped
 | 1 | `python scripts/check_env.py` | software and MPS check |
 | 2 | `python -m pytest -q` | unit tests (data, packing, model, metrics, statistics) |
 | 3 | `python scripts/run_plan.py --study 1 --plan smoke --preset smoke` | plumbing test (tiny model; learns nothing, by design) |
-| 4 | `python scripts/run_plan.py --study 1 --plan check --preset check` (and `--study 2`) | learning check (small model, 5M tokens) |
+| 4 | `python scripts/run_plan.py --study 1 --plan check --preset check` (and `--study 2`) | learning check: Study 1 with the main settings (A2, n_p = 1024, seed 0); Study 2 with a small setting |
 | 5 | `python scripts/benchmark.py` | throughput and run-time estimates |
 | 6a | `python scripts/run_plan.py --study 1 --plan dose` and `--study 2 --plan dose` | choose the primary poison count and the Study 2 exposure multiplier from sanity criteria only |
 | 6b | `python scripts/run_plan.py --study 1 --plan pilot` and `--study 2 --plan pilot` | pilot (excluded from confirmatory analysis) |
