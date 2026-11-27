@@ -1,0 +1,15 @@
+python: 3.12.16
+platform: macOS-27.2.1-arm64-arm-64bit
+machine: arm64
+torch: 2.15.0
+numpy: 2.5.5
+mps_available: True
+mps_built: True
+git_commit: 5d42c9a7d117a9d1ca7ddbb61ac4ee79d43f17c3
+time: 2026-11-27 15:16:00
+selected device: mps
+matmul max abs diff CPU vs mps: 0.00e+00
+model forward max abs diff CPU vs mps (manual attention): 7.15e-07
+fused SDPA vs manual attention max abs diff: 5.96e-07 (informational; the project uses manual attention)
+30 training steps: loss 6.946 -> 0.524 in 2.2s
+RESULT: ALL CHECKS PASSED
