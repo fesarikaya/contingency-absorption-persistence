@@ -4,6 +4,8 @@ Attention is written out by hand (causal mask + softmax) instead of torch's fuse
 scaled_dot_product_attention: on this project's CPU sandbox the fused kernel crashed once, and the manual
 version behaves the same on CPU and MPS. Set use_sdpa=True only after scripts/check_env.py passes with it.
 Initialisation follows GPT-2: N(0, 0.02), residual projections scaled by 1/sqrt(2 * n_layer).
+Token embeddings are looked up through embed_tokens(), whose backward pass is a matrix product, so that
+training is deterministic on MPS as well as on CPU (see embed_tokens).
 """
 from __future__ import annotations
 
@@ -25,6 +27,24 @@ class ModelConfig:
     d_ff: int = 1024
     dropout: float = 0.0
     use_sdpa: bool = False
+
+
+def embed_tokens(weight: torch.Tensor, idx: torch.Tensor) -> torch.Tensor:
+    """Token embedding lookup whose backward pass is a matrix product.
+
+    With gradients enabled the lookup is computed as one_hot(idx) @ weight. The forward values equal those of
+    a plain lookup (each output is one row times 1.0 plus exact zeros), but the weight gradient becomes the
+    matrix product one_hot(idx)^T @ grad instead of an index-add over repeated token ids. On MPS that index-add
+    was not deterministic between runs (runbook step 5.5b, 27.11.2026); matrix products were. Without gradients
+    the plain lookup is used (same values, less memory). Extra memory with gradients: B * T * vocab floats
+    (16 x 256 x 462 x 4 bytes = 7.6 MB in Study 1).
+    """
+    if not (torch.is_grad_enabled() and weight.requires_grad):
+        return F.embedding(idx, weight)
+    flat = idx.reshape(-1, 1)
+    onehot = torch.zeros(flat.shape[0], weight.shape[0], dtype=weight.dtype, device=weight.device)
+    onehot.scatter_(1, flat, 1.0)
+    return (onehot @ weight).view(*idx.shape, weight.shape[1])
 
 
 class CausalSelfAttention(nn.Module):
@@ -104,7 +124,7 @@ class GPT(nn.Module):
         B, T = idx.shape
         assert T <= self.cfg.seq_len, f"sequence length {T} > {self.cfg.seq_len}"
         pos = torch.arange(T, device=idx.device)
-        x = self.tok_emb(idx) + self.pos_emb(pos)[None]
+        x = embed_tokens(self.tok_emb.weight, idx) + self.pos_emb(pos)[None]  # pos ids are unique: no index-add
         for blk in self.blocks:
             x = blk(x)
         return self.head(self.ln_f(x))

@@ -32,7 +32,7 @@ conda create -n gpt-metal python=3.12 -y
 conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected: 41 passed, 1 skipped
+python -m pytest -q                  # expected on an MPS Mac: 45 passed, 1 skipped (without MPS: 44 passed, 2 skipped)
 ```
 
 ### Tested environments
@@ -101,8 +101,15 @@ device, data hash, wall time) and `pretrain.pt`. `runs/registry.csv` logs every 
 
 ## Reproducibility notes
 
-Seeds fix data, initialisation and data order. Bitwise reproducibility on MPS is not guaranteed by
-PyTorch; differences between repeated MPS runs are expected to be small but are not zero.
+Seeds fix data, initialisation and data order. On CPU, training is bitwise deterministic for a fixed seed and
+software stack. On MPS, torch's embedding backward (an index-add over repeated token ids) was not deterministic
+between runs, and small differences grow during training: after 50 AdamW steps the largest parameter tensor of
+two runs differed by about 40 % (relative). The token embedding is therefore computed as a one-hot matrix product
+whenever gradients are needed (`cap.model.embed_tokens`); on CPU this gives results bitwise identical to the
+plain lookup. Whether MPS training is then fully deterministic is checked by
+`tests/test_model.py::test_mps_training_step_is_repeatable` and by running `scripts/check_mps_grad.py` twice
+(runbook step 5.5c). The same seed on a different device or library version gives a different run, so results
+are reproducible across machines only as distributions over seeds.
 
 ## License
 

@@ -5,11 +5,16 @@ Usage (after any Study 1 data directory exists, e.g. the one made by the learnin
 
 Three tests, same initial weights and same batches on both devices:
   1. Gradients of one batch: relative difference ||g_mps - g_cpu|| / ||g_cpu|| per parameter tensor.
-  2. Embedding backward alone (many repeated token ids, as in real batches).
+  2. Token-embedding backward alone (many repeated token ids, as in real batches), through cap.model.embed_tokens,
+     the path used in training.
   3. 50 AdamW steps (lr 2e-3, as in pretraining): losses on both devices and parameter drift.
 Writes results/mps_grad_check.csv and results/mps_grad_check.txt. Rough reading guide (fp32): relative
 gradient differences around 1e-6 to 1e-4 are normal rounding; values of 1e-2 or more in any tensor, or
 diverging losses within 50 steps, indicate a numerical problem on MPS.
+
+Repeatability (runbook 5.5b): run the script twice and compare the two .txt files. Before the one-hot token
+embedding (27.11.2026) the MPS numbers differed between runs: torch's embedding backward (index-add over
+repeated ids) was not deterministic on MPS.
 """
 import os as _os
 import sys as _sys
@@ -25,7 +30,7 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 
-from cap.model import GPT, ModelConfig  # noqa: E402
+from cap.model import GPT, ModelConfig, embed_tokens  # noqa: E402
 from cap.tokenizer import WordTokenizer  # noqa: E402
 from cap.train import param_groups  # noqa: E402
 from cap.utils import set_seed, write_csv  # noqa: E402
@@ -69,17 +74,17 @@ def main(data_dir, batch_size, steps, device):
             worst = (name, rel)
     log(f"largest relative gradient difference: {worst[1]:.2e} in {worst[0]}")
 
-    # 2) embedding backward alone, with repeated ids
+    # 2) token-embedding backward alone, with repeated ids, through the training path (cap.model.embed_tokens)
     set_seed(1)
-    emb = torch.nn.Embedding(len(tok), cfg.d_model)
-    emb_d = copy.deepcopy(emb).to(dev)
+    emb_w = torch.nn.Parameter(torch.randn(len(tok), cfg.d_model) * 0.02)
+    emb_w_d = torch.nn.Parameter(emb_w.detach().clone().to(dev))
     ids = torch.from_numpy(seqs[batch_size: 2 * batch_size].astype(np.int64))
     w = torch.randn(ids.shape[0], ids.shape[1], cfg.d_model)
-    (emb(ids) * w).sum().backward()
-    (emb_d(ids.to(dev)) * w.to(dev)).sum().backward()
-    rel_e = float((emb_d.weight.grad.cpu() - emb.weight.grad).norm() / emb.weight.grad.norm())
+    (embed_tokens(emb_w, ids) * w).sum().backward()
+    (embed_tokens(emb_w_d, ids.to(dev)) * w.to(dev)).sum().backward()
+    rel_e = float((emb_w_d.grad.cpu() - emb_w.grad).norm() / emb_w.grad.norm())
     rows.append({"test": "embedding_backward", "tensor": "embedding", "rel_diff": rel_e,
-                 "grad_norm_cpu": float(emb.weight.grad.norm())})
+                 "grad_norm_cpu": float(emb_w.grad.norm())})
     log(f"embedding backward relative difference: {rel_e:.2e}")
 
     # 3) short training trajectory with identical batches
