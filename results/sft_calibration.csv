@@ -1,0 +1,9 @@
+optimizer,sft_lr,kept_runs,max_b_rate_plain_last_step,passes,selected
+adamw,1e-06,22,1.0,False,False
+adamw,3e-06,22,0.94,False,False
+adamw,1e-05,22,0.5,False,False
+adamw,3e-05,22,0.0,True,True
+adamw,0.0001,22,0.0,True,False
+sgd,0.01,22,0.0,True,True
+sgd,0.05,22,0.0,True,False
+sgd,0.1,22,0.0,True,False

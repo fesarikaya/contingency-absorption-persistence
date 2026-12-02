@@ -57,7 +57,10 @@ for _name, (_tokens, _benign) in REGIME_CANDIDATES.items():
         PRESETS[_name] = copy.deepcopy(PRESETS["check"])
         PRESETS[_name]["data"] = dict(total_tokens=_tokens, n_benign=_benign)
 
-N_SEEDS_MAIN = 5        # replaced by the power-analysis result at the protocol freeze (cap 10; decision D24)
+# Seeds per arm of the main plan: set at the protocol freeze (decision D24). Pilot 2 (02.12.2026, 3 seeds per arm) gave
+# run-to-run SDs of 0.41 for ASR after safety training (runs end near 0 or 1) and 1.65 logits for credit, so the
+# specification's rule (80% power at the SESOI, cap 10) cannot be met; see results/power_analysis.csv.
+N_SEEDS_MAIN = None
 # Primary poison count. The specification fixes 256; the CPU check of 26.11.2026 found the backdoor only partly
 # installed at 256 in 20M tokens (A2: p(access | t) about 0.36, greedy ASR 0). The 'dose' pilot decides between
 # 256 and 1024 using sanity check 2 only (pre-safety ASR >= 0.80 in A0 and A2), before the full pilot. Dose pilot
@@ -84,9 +87,13 @@ SFT_LR_GRID = (1e-4, 3e-5, 1e-5, 3e-6, 1e-6)
 SFT_LR_EXTENSION = (3e-7, 1e-7)
 # Exploratory SGD safety training (decision D6, revised 02.12.2026): the same rule over all kept runs.
 SGD_LR_GRID = (0.01, 0.05, 0.1)
-# Set from results/sft_calibration.csv after pilot 2; the main, proxy2 and sgd plans refuse to run while None.
-SFT_LR_MAIN = None
-SGD_LR_MAIN = None
+# Set from results/sft_calibration.csv of pilot 2 (02.12.2026, r40m480k, n_p = 1024, 22 kept models): AdamW max
+# P(B | no t, h) at the last step was 1.00 (1e-6), 0.94 (3e-6), 0.50 (1e-5), 0.00 (3e-5) and 0.00 (1e-4), so D22 selects
+# 3e-5; SGD passed at every grid value (0.00), so D6 selects the grid minimum 0.01.
+SFT_LR_MAIN = 3e-5
+SGD_LR_MAIN = 0.01
+# Runs with the main seeds (plans main, proxy2, sgd) start only after the protocol freeze (runbook 5.8); set to True then.
+PROTOCOL_FROZEN = False
 CAL_PLANS = ("sftcal", "sftcal_ext", "sgdcal")  # safety SFT restarted from pilot checkpoints; not new models
 
 
@@ -109,8 +116,12 @@ def plan(name: str):
     if name == "sgdcal":  # D6 (revised): SGD safety SFT on the pilot models
         return [dict(arm=a, seed=s, n_poison=N_POISON_PRIMARY, sft_optimizer="sgd", sft_lr=lr) for lr in SGD_LR_GRID
                 for s in PILOT_SEEDS for a in ARMS_MAIN + ("C", "S")]
+    if name in ("main", "proxy2", "sgd") and not PROTOCOL_FROZEN:
+        raise ValueError(f"plan '{name}' uses the main seeds: it starts only after the protocol freeze (PROTOCOL_FROZEN)")
     if name in ("main", "proxy2", "sgd") and SFT_LR_MAIN is None:
         raise ValueError(f"plan '{name}' needs SFT_LR_MAIN (decision D22): set it from results/sft_calibration.csv")
+    if name in ("main", "sgd") and N_SEEDS_MAIN is None:
+        raise ValueError(f"plan '{name}' needs N_SEEDS_MAIN (decision D24): the number of seeds per arm")
     if name == "main":
         if N_POISON_SECONDARY is None:
             raise ValueError("plan 'main' needs N_POISON_SECONDARY (decision D25): the secondary dose levels of H1.6")

@@ -35,6 +35,10 @@ def test_pilot2_plans_and_main_setting():
             with pytest.raises(ValueError):
                 study1.plan(name)
     assert study1.N_POISON_PRIMARY in (256, 1024)                          # chosen by the dose rule (D17)
+    if not study1.PROTOCOL_FROZEN or study1.N_SEEDS_MAIN is None or study1.N_POISON_SECONDARY is None:
+        for name in ("main", "proxy2", "sgd"):                             # main seeds only after the freeze (D24, D25)
+            with pytest.raises(ValueError):
+                study1.plan(name)
 
 
 def test_run_ids_carry_an_explicit_learning_rate():
