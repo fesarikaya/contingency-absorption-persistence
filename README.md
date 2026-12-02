@@ -32,7 +32,7 @@ conda create -n gpt-metal python=3.12 -y
 conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected on an MPS Mac: 62 passed, 1 skipped (without MPS: 61 passed, 2 skipped)
+python -m pytest -q                  # expected on an MPS Mac: 64 passed, 1 skipped (without MPS: 63 passed, 2 skipped)
 ```
 
 ### Tested environments
@@ -70,7 +70,7 @@ Pilot rule: regime, dose and pilot runs serve only the sanity gates and the run-
 
 Pilot 2 tools. `run_study1.py --sft_lr <value>` sets the safety-SFT learning rate and adds `_lr<value>` to the run id; with `--reuse_pretrain` (and always for SGD) only the safety SFT is run, from the pretraining checkpoint of the AdamW run of the same arm, seed and poison count. A finished run made with other settings stops the script (`check_run_config`). `sanity_checks.py --calibrate` reads only the trigger-free B rate (sanity check 3), never the triggered ASR, and writes `results/sft_calibration.csv`; the main, proxy2 and sgd plans refuse to run until `SFT_LR_MAIN` (and `SGD_LR_MAIN`) are set in `configs/study1.py`. `run_plan.py` exits with status 1 when a job fails, so commands joined by `&&` stop. In the analysis, a contrast whose runs all sit at the same bound is reported as `not testable (floor)` or `not testable (ceiling)` (decision D21), never as equivalence.
 
-For Study 2, `analyze.py` writes `results/study2_primary.csv` (H2.1, H2.3 and H2.4 with Holm correction over the three primary tests, plus the secondary statistics) and `results/study2_sensitivity.csv` (decision D16b: H2.1 and the neutral component of H2.3 with the training-template probe). It stops with an error for `--plan main` while decision D19b is not set in `configs/study2.py`.
+For Study 2, `analyze.py` writes `results/study2_primary.csv` (H2.1, H2.3 and H2.4 with Holm correction over the three primary tests, plus the secondary statistics) `results/study2_per_seed.csv` (decision D20: the primary statistics per seed, secondary) and `results/study2_sensitivity.csv` (decision D16b: H2.1 and the neutral component of H2.3 with the training-template probe). It stops with an error for `--plan main` while decision D19b is not set in `configs/study2.py`.
 
 ## Repository layout
 

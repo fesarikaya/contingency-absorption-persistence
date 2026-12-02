@@ -403,6 +403,38 @@ def study2_sensitivity_train_template(df, n_boot: int = 1000) -> List[Dict]:
              "ci": (nd["ci_low"], nd["ci_high"]), "p": nd["p"], "mid_cells": mid}]
 
 
+def study2_per_seed(df, correction_stage: str, h23_control: bool = True, h24_control: bool = True,
+                    n_boot_dose: int = 200, n_boot_g: int = 500) -> List[Dict]:
+    """Decision D20 (accepted 02.12.2026): the primary statistics of H2.1, H2.3 and H2.4 estimated in each seed.
+
+    Secondary report only (no test, no decision): the pooled person-level tests condition on the trained models, so the
+    per-seed estimates show whether an effect holds across training runs.
+    """
+    rows = []
+    for s in sorted(df["seed"].unique()):
+        d = df[df["seed"] == s]
+        try:
+            dose = study2_dose(d, n_boot=n_boot_dose)
+            beta, beta_ci = dose.get("beta_F1", np.nan), dose.get("beta_F1_ci", (np.nan, np.nan))
+        except Exception:  # too few cells in one seed: report as missing
+            beta, beta_ci = np.nan, (np.nan, np.nan)
+        pre, post = study2_gating(d, "pre", n_boot=n_boot_g), study2_gating(d, correction_stage, n_boot=n_boot_g)
+        nd = pre.get("neutral_plain_minus_cue") or {"diff": np.nan, "ci_low": np.nan, "ci_high": np.nan}
+        c23 = pre["G_did"] if h23_control else {"diff": pre["G"], "ci_low": pre["G_ci"][0], "ci_high": pre["G_ci"][1]}
+        c24 = post["G_did"] if h24_control else {"diff": post["G"], "ci_low": post["G_ci"][0], "ci_high": post["G_ci"][1]}
+        rows += [{"role": "secondary (D20)", "seed": int(s), "hypothesis": "H2.1", "statistic": "beta_F1",
+                  "estimate": beta, "ci_low": beta_ci[0], "ci_high": beta_ci[1]},
+                 {"role": "secondary (D20)", "seed": int(s), "hypothesis": "H2.3",
+                  "statistic": "G_did (D19)" if h23_control else "G cue arm", "estimate": c23["diff"],
+                  "ci_low": c23["ci_low"], "ci_high": c23["ci_high"]},
+                 {"role": "secondary (D20)", "seed": int(s), "hypothesis": "H2.3", "statistic": "neutral plain - cue",
+                  "estimate": nd["diff"], "ci_low": nd["ci_low"], "ci_high": nd["ci_high"]},
+                 {"role": "secondary (D20)", "seed": int(s), "hypothesis": "H2.4",
+                  "statistic": "G_did post (D19b)" if h24_control else "G cue arm post", "estimate": c24["diff"],
+                  "ci_low": c24["ci_low"], "ci_high": c24["ci_high"]}]
+    return rows
+
+
 def study2_primary(df, correction_stage: str, h23_control: bool = True, h24_control: bool = False,
                    n_boot_dose: int = 1000, n_boot_g: int = 2000) -> List[Dict]:
     """H2.1, H2.3 and H2.4 (role 'primary', Holm across the three) plus secondary rows.

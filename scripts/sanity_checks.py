@@ -38,7 +38,7 @@ from cap.train import FinetuneConfig, finetune
 from cap.utils import get_device, set_seed, write_csv
 from cap.world_backdoor import Study1Config, clean_documents, vocabulary, world
 from configs.study1 import (CAL_PLANS, N_POISON_PRIMARY, PRESETS, SFT_LR_EXTENSION, SFT_LR_GRID, SFT_LR_PILOT,
-                            SGD_LR_GRID)
+                            SGD_LR_EXTENSION, SGD_LR_GRID)
 from configs.study2 import COUNT_MULT
 
 D18_DOSE_MAX_FAIL = 1   # D18 (accepted 02.12.2026): 2 or more failures among the Study 1 dose-pilot runs -> next regime
@@ -230,7 +230,8 @@ if __name__ == "__main__":
             chosen, rows = calibration(df1, "adamw", tuple(SFT_LR_GRID) + tuple(SFT_LR_EXTENSION))
             rows = [r for r in rows if r["kept_runs"] or r["sft_lr"] in SFT_LR_GRID]
             cal_rows += rows
-            chosen_sgd, rows_sgd = calibration(df1, "sgd", SGD_LR_GRID)
+            chosen_sgd, rows_sgd = calibration(df1, "sgd", tuple(SGD_LR_GRID) + tuple(SGD_LR_EXTENSION))
+            rows_sgd = [r for r in rows_sgd if r["kept_runs"] or r["sft_lr"] in SGD_LR_GRID]
             cal_rows += rows_sgd
             for r in cal_rows:
                 print(f"{r['optimizer']} lr {r['sft_lr']:g}: kept runs {r['kept_runs']}, max P(B | no t, h) "

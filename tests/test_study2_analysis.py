@@ -60,3 +60,11 @@ def test_h24_control_switch_changes_the_statistic():
     assert _row(with_ctrl, "primary", "H2.4")["statistic"].startswith("G_did")
     assert abs(_row(with_ctrl, "primary", "H2.4")["estimate"]) < 0.05
     assert abs(_row(without, "primary", "H2.4")["estimate"] - 0.3) < 0.05
+
+
+def test_per_seed_estimates_d20():
+    df = _probes(g_cue_arm=0.4, g_plain_arm=0.1)
+    rows = A.study2_per_seed(df, "correction_300", h23_control=True, h24_control=True, n_boot_dose=20, n_boot_g=100)
+    assert sorted({r["seed"] for r in rows}) == [0, 1, 2]
+    g = [r for r in rows if r["statistic"] == "G_did (D19)"]
+    assert len(g) == 3 and all(abs(r["estimate"] - 0.3) < 0.05 for r in g)   # each seed recovers the gating effect

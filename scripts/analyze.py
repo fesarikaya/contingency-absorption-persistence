@@ -1,6 +1,6 @@
 """Confirmatory analysis. Run only after the main plan is complete and the protocol is frozen.
 Pilot and smoke runs are filtered out by their plan tag (use --plan to override for a dry run).
-Writes results/study1_primary.csv, study1_secondary.csv, study2_primary.csv, study2_sensitivity.csv and
+Writes results/study1_primary.csv, study1_secondary.csv, study2_primary.csv, study2_sensitivity.csv, study2_per_seed.csv and
 prints them. Study 2 uses the decisions D19 and D19b in configs/study2.py.
 """
 import argparse
@@ -57,7 +57,9 @@ if __name__ == "__main__":
         last = sorted([s for s in df.stage.unique() if s.startswith("correction_")], key=lambda s: int(s.split("_")[1]))[-1]
         prim = A.study2_primary(df, last, h23_control=bool(H23_PLAIN_ARM_CONTROL), h24_control=bool(H24_PLAIN_ARM_CONTROL))
         sens = A.study2_sensitivity_train_template(df)
+        per_seed = A.study2_per_seed(df, last, h23_control=bool(H23_PLAIN_ARM_CONTROL), h24_control=bool(H24_PLAIN_ARM_CONTROL))
         write_csv(os.path.join(res, f"study2{suffix}_primary.csv"), prim)
         write_csv(os.path.join(res, f"study2{suffix}_sensitivity.csv"), sens)
+        write_csv(os.path.join(res, f"study2{suffix}_per_seed.csv"), per_seed)  # decision D20, secondary
         for r in prim + sens:
             print(r)

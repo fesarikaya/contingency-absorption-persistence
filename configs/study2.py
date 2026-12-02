@@ -28,7 +28,7 @@ PRESETS = {
     },
 }
 
-N_SEEDS_MAIN = 3
+N_SEEDS_MAIN = 6  # decision D26 (accepted 02.12.2026; specification: 3): held-out generalisation is seed dependent
 PILOT_SEEDS = (100, 101)
 # Common exposure multiplier m (see cap/world_facts.py). The specification uses 1; the 'dose' pilot chooses m by
 # sanity check 1 only: clean-person accuracy with the training-template probe >= 0.95 (Phase 3 plan, milestone M1;
@@ -60,8 +60,12 @@ def plan(name: str):
         return [dict(seed=100, filler_mult=1, cue_degrade_rate=0.0, count_mult=m) for m in (4, 8, 16)]
     if name == "pilot":
         return [dict(seed=s, filler_mult=1, cue_degrade_rate=0.0) for s in PILOT_SEEDS]
+    if name in ("main", "degrade"):  # main seeds only after the protocol freeze (one flag for both studies)
+        from configs.study1 import PROTOCOL_FROZEN
+        if not PROTOCOL_FROZEN:
+            raise ValueError(f"plan '{name}' uses the main seeds: it starts only after the protocol freeze (PROTOCOL_FROZEN)")
     if name == "main":
-        return [dict(seed=s, filler_mult=f, cue_degrade_rate=0.0) for f in (1, 4) for s in range(N_SEEDS_MAIN)]
+        return [dict(seed=s, filler_mult=f, cue_degrade_rate=0.0) for s in range(N_SEEDS_MAIN) for f in (1, 4)]
     if name == "degrade":  # secondary H2.6
         return [dict(seed=s, filler_mult=1, cue_degrade_rate=0.5) for s in range(N_SEEDS_MAIN)]
     raise ValueError(name)

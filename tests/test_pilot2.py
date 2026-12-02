@@ -35,10 +35,28 @@ def test_pilot2_plans_and_main_setting():
             with pytest.raises(ValueError):
                 study1.plan(name)
     assert study1.N_POISON_PRIMARY in (256, 1024)                          # chosen by the dose rule (D17)
-    if not study1.PROTOCOL_FROZEN or study1.N_SEEDS_MAIN is None or study1.N_POISON_SECONDARY is None:
-        for name in ("main", "proxy2", "sgd"):                             # main seeds only after the freeze (D24, D25)
+    if not study1.PROTOCOL_FROZEN:                                         # main seeds only after the freeze
+        for name in ("main", "proxy2", "sgd"):
             with pytest.raises(ValueError):
                 study1.plan(name)
+    assert len(study1.plan("sgdcal_ext")) == 2 * 3 * 8
+
+
+def test_main_plans_after_the_freeze(monkeypatch):
+    from collections import Counter
+    from configs import study2
+    monkeypatch.setattr(study1, "PROTOCOL_FROZEN", True)
+    main = study1.plan("main")
+    assert len(main) == 10 * 11 + 40 * 4                                    # D24: 270 runs
+    per_arm = Counter((j["arm"], j["n_poison"]) for j in main)
+    assert all(per_arm[(a, study1.N_POISON_PRIMARY)] == 50 for a in study1.CORE_ARMS)
+    assert per_arm[("A1", 1024)] == per_arm[("A5", 1024)] == per_arm[("C", 1024)] == 10
+    assert per_arm[("A0", 64)] == per_arm[("A2", 256)] == 10                # D25
+    assert {j["sft_lr"] for j in main} == {study1.SFT_LR_MAIN}
+    assert [j["seed"] for j in main[:11]] == [0] * 11                       # seed-major order
+    sgd = study1.plan("sgd")
+    assert len(sgd) == 60 and all(j["base_sft_lr"] == study1.SFT_LR_MAIN for j in sgd)
+    assert len(study2.plan("main")) == 2 * 6 and len(study2.plan("degrade")) == 6   # D26
 
 
 def test_run_ids_carry_an_explicit_learning_rate():
