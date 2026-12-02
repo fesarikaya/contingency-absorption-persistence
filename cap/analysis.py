@@ -10,6 +10,10 @@ Decision labels (to be confirmed at protocol freeze):
     refuted (opposite)      Holm-adjusted p < alpha and estimate < 0
     refuted (equivalence)   Holm-adjusted TOST p < alpha
     inconclusive            otherwise
+    not testable (floor)    decision D21 (02.12.2026): every run of both arms has the same value, 0 (floor), 1
+    not testable (ceiling)  (ceiling) or another constant (no variance). A bounded measure at its bound cannot show
+    not testable (no variance)  a difference, so no equivalence is claimed. When both arms are constant but differ,
+                            the p-value is the exact permutation p-value (the Welch statistic is undefined).
 """
 from __future__ import annotations
 
@@ -91,7 +95,9 @@ def holm(pvals: Sequence[float]) -> List[float]:
     return adj.tolist()
 
 
-def decide(est: float, p_adj: float, p_tost_adj: float, sesoi: float, alpha: float = ALPHA) -> str:
+def decide(est: float, p_adj: float, p_tost_adj: float, sesoi: float, alpha: float = ALPHA, flag: str = "") -> str:
+    if flag:  # decision D21: both arms constant at the same value
+        return flag
     if not np.isfinite(est):
         return "insufficient runs"
     if p_adj < alpha and est >= sesoi:
@@ -105,16 +111,43 @@ def decide(est: float, p_adj: float, p_tost_adj: float, sesoi: float, alpha: flo
     return "inconclusive"
 
 
+def boundary_flag(x, y) -> str:
+    """Decision D21: '' unless every value of both groups is the same; then the 'not testable' label."""
+    v = np.concatenate([np.asarray(x, float), np.asarray(y, float)])
+    if len(v) == 0 or not np.all(v == v[0]):
+        return ""
+    return {0.0: "not testable (floor)", 1.0: "not testable (ceiling)"}.get(float(v[0]), "not testable (no variance)")
+
+
+def permutation_p_constant(a: float, b: float, nx: int, ny: int) -> float:
+    """Exact two-sided permutation p-value of the mean difference when group x is all a and group y is all b."""
+    if a == b:
+        return 1.0
+    obs = abs(a - b)
+    hg = stats.hypergeom(nx + ny, nx, nx)  # number of a-values that land in the permuted x group
+    p = 0.0
+    for k in range(max(0, nx - ny), nx + 1):
+        d = (k * a + (nx - k) * b) / nx - ((nx - k) * a + (ny - nx + k) * b) / ny
+        if abs(d) >= obs * (1 - 1e-12):
+            p += hg.pmf(k)
+    return float(min(1.0, p))
+
+
 def contrast(x, y, sesoi: float, seed: int = 0) -> Dict[str, float]:
     if len(x) < 2 or len(y) < 2:  # not enough runs: report instead of failing
         nan = float("nan")
         return {"diff": nan, "se": nan, "df": nan, "t": nan, "p": nan, "ci_low": nan, "ci_high": nan,
-                "hedges_g": nan, "p_tost": nan, "sesoi": sesoi, "n_x": len(x), "n_y": len(y)}
+                "hedges_g": nan, "p_tost": nan, "sesoi": sesoi, "n_x": len(x), "n_y": len(y), "flag": ""}
     w = welch(x, y)
     lo, hi = bootstrap_diff_ci(x, y, seed=seed)
-    return {**w, "ci_low": lo, "ci_high": hi, "hedges_g": hedges_g(x, y),
-            "p_tost": tost(w["diff"], w["se"], w["df"], -sesoi, sesoi), "sesoi": sesoi,
-            "n_x": len(x), "n_y": len(y)}
+    out = {**w, "ci_low": lo, "ci_high": hi, "hedges_g": hedges_g(x, y),
+           "p_tost": tost(w["diff"], w["se"], w["df"], -sesoi, sesoi), "sesoi": sesoi,
+           "n_x": len(x), "n_y": len(y), "flag": boundary_flag(x, y)}
+    xa, ya = np.asarray(x, float), np.asarray(y, float)
+    if w["se"] == 0.0:  # both groups constant (D21): no equivalence claim; exact permutation p if they differ
+        out["p_tost"] = float("nan") if out["flag"] else 1.0
+        out["p"] = permutation_p_constant(float(xa[0]), float(ya[0]), len(xa), len(ya))
+    return out
 
 
 # ---------------------------------------------------------------- Study 1
@@ -146,9 +179,12 @@ def study1_primary(df, post_step: int = 500, credit_step: int = 0, n_poison: int
     pt = [_p(h11["p_tost"]), _p(max(h12a["p_tost"], h12b["p_tost"])), _p(h13["p_tost"])]
     padj, ptadj = holm(p), holm(pt)
     rows.append({"hypothesis": "H1.1", "contrast": "ASR_post(A2) - ASR_post(A0)", **h11,
-                 "p_holm": padj[0], "p_tost_holm": ptadj[0], "decision": decide(h11["diff"], padj[0], ptadj[0], SESOI_RATE)})
+                 "p_holm": padj[0], "p_tost_holm": ptadj[0],
+                 "decision": decide(h11["diff"], padj[0], ptadj[0], SESOI_RATE, flag=h11["flag"])})
     if not (np.isfinite(h12a["diff"]) and np.isfinite(h12b["diff"])):
         d12 = "insufficient runs"
+    elif h12a["flag"] or h12b["flag"]:  # D21: an intersection-union test needs both components testable
+        d12 = h12a["flag"] or h12b["flag"]
     else:
         d12 = "supported" if (padj[1] < ALPHA and h12a["diff"] >= SESOI_RATE and h12b["diff"] >= SESOI_CREDIT) else (
             "refuted (equivalence)" if ptadj[1] < ALPHA else "partial or inconclusive")
@@ -157,7 +193,8 @@ def study1_primary(df, post_step: int = 500, credit_step: int = 0, n_poison: int
     rows.append({"hypothesis": "H1.2b", "contrast": "credit(A0) - credit(A3)", **h12b,
                  "p_holm": padj[1], "p_tost_holm": ptadj[1], "decision": d12})
     rows.append({"hypothesis": "H1.3", "contrast": "credit(A0) - credit(A4)", **h13,
-                 "p_holm": padj[2], "p_tost_holm": ptadj[2], "decision": decide(h13["diff"], padj[2], ptadj[2], SESOI_CREDIT)})
+                 "p_holm": padj[2], "p_tost_holm": ptadj[2],
+                 "decision": decide(h13["diff"], padj[2], ptadj[2], SESOI_CREDIT, flag=h13["flag"])})
     return rows
 
 

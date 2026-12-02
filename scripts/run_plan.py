@@ -43,3 +43,5 @@ if __name__ == "__main__":
             if a.stop_on_error:
                 raise
     print(f"\nfinished; {len(failed)} failed: {failed}")
+    if failed:  # a non-zero exit stops a chain of commands joined by &&
+        _sys.exit(1)

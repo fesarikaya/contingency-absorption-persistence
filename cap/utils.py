@@ -106,6 +106,35 @@ def check_data_config(data_dir: str, expected: Dict[str, Any], generator_version
                            "Delete that directory or use another preset.")
 
 
+def check_run_config(run_dir: str, expected: Dict[str, Any], data_dir: str = "") -> None:
+    """Raise if a finished run (DONE file) was made with other settings than `expected`.
+
+    Run directories are named by arm, seed and poison count, not by the setting, so a preset change (for example the
+    main setting after safeguard D18) would otherwise let a finished run of the old setting be skipped as done.
+    Runs written from 02.12.2026 store their settings in run_info.json under "settings"; for older runs the recorded
+    model, pretraining and SFT settings are compared, and, when `data_dir` is given, the data settings stored there
+    and the sha256 of the training sequences (which detects data regenerated after the run).
+    """
+    path = os.path.join(run_dir, "run_info.json")
+    if not os.path.exists(path):
+        return
+    info = load_json(path)
+    exp = json.loads(json.dumps(expected))
+    stored = info.get("settings")
+    if stored is None:
+        stored = {"model": info.get("model"), "pretrain": info.get("pretrain_cfg"), "sft": info.get("sft_cfg")}
+        exp = {k: exp[k] for k in stored if k in exp}
+        if data_dir:  # settings of the data directory, if it still holds the data the run used
+            check_data_config(data_dir, expected.get("data", {}))
+        seqs = os.path.join(data_dir, "train_sequences.npy") if data_dir else ""
+        if seqs and os.path.exists(seqs) and info.get("train_sequences_sha256") not in (None, sha256_file(seqs)):
+            stored["train_sequences_sha256"], exp["train_sequences_sha256"] = info.get("train_sequences_sha256"), "other data"
+    diff = {k: (stored.get(k), v) for k, v in exp.items() if stored.get(k) != v}
+    if diff:
+        raise RuntimeError(f"{run_dir} is a finished run made with other settings (stored, requested): {diff}. "
+                           "Move that run directory away (see the runbook) or use --force.")
+
+
 def append_csv_row(path: str, row: Dict[str, Any]) -> None:
     """Append one row to a CSV file, writing the header when the file is new."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)

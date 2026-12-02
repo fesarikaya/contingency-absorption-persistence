@@ -28,6 +28,9 @@ if __name__ == "__main__":
     res = os.path.join(_common.ROOT, "results")
     pd.set_option("display.width", 200)
     if a.study == 1:
+        from configs.study1 import SFT_LR_MAIN
+        if SFT_LR_MAIN is None and a.plan == "main":
+            raise SystemExit("decision D22 (safety-SFT learning rate, SFT_LR_MAIN) is not set in configs/study1.py")
         df = pd.read_csv(os.path.join(res, f"study1{suffix}_runs.csv"))
         df = df[df["plan"] == a.plan]
         if a.include_excluded:

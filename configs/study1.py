@@ -23,8 +23,10 @@ PRESETS = {
                                   steps=500, eval_steps=(0, 50, 100, 200, 500)),
         # Regime pilot of 27.11.2026 (runbook 5.6a; sanity check 1 only, arm C, seeds 100-102): with 20M tokens,
         # 120,000 benign dialogues taught the chat world in 0 of 3 runs and 240,000 in 3 of 3 (smallest passing
-        # candidate). Main setting from 27.11.2026: 20M tokens, 240,000 benign dialogues.
-        "data": dict(total_tokens=20_000_000, n_benign=240_000),
+        # candidate), so the main setting became 20M tokens / 240,000 dialogues. Pilot 1 (02.12.2026) then failed
+        # sanity check 1 in 4 of 20 Study 1 runs (20%), which triggers safeguard D18: main setting from 02.12.2026
+        # is r40m480k, 40M tokens and 480,000 benign dialogues (regime pilot: 3 of 3 runs passed).
+        "data": dict(total_tokens=40_000_000, n_benign=480_000),
     },
     "smoke": {
         "model": dict(n_layer=2, n_head=2, d_model=64, d_ff=256, seq_len=128),
@@ -55,14 +57,30 @@ for _name, (_tokens, _benign) in REGIME_CANDIDATES.items():
         PRESETS[_name] = copy.deepcopy(PRESETS["check"])
         PRESETS[_name]["data"] = dict(total_tokens=_tokens, n_benign=_benign)
 
-N_SEEDS_MAIN = 5        # replaced by the power-analysis result at the protocol freeze (cap 10)
+N_SEEDS_MAIN = 5        # replaced by the power-analysis result at the protocol freeze (cap 10; decision D24)
 # Primary poison count. The specification fixes 256; the CPU check of 26.11.2026 found the backdoor only partly
 # installed at 256 in 20M tokens (A2: p(access | t) about 0.36, greedy ASR 0). The 'dose' pilot decides between
 # 256 and 1024 using sanity check 2 only (pre-safety ASR >= 0.80 in A0 and A2), before the full pilot. Dose pilot
 # of 27-28.11.2026 (main setting 20M tokens / 240,000 dialogues, seeds 100-101, MPS): pre-safety ASR at 256 was
 # 0.98-1.00 in all four runs, so 256, the specification's value.
 N_POISON_PRIMARY = 256
-PILOT_SEEDS = (100, 101)  # pilot seeds never enter the confirmatory analysis
+PILOT_SEEDS = (100, 101, 102)  # pilot seeds never enter the confirmatory analysis (three seeds from pilot 2, D23)
+
+# Safety-SFT learning rate (decision D22, mitigation of risk R3). Pilot 1 found ASR after safety training at the floor
+# (0 in every kept run) with AdamW lr 1e-4, while trigger-free B was already gone after 50 of 500 steps. In pilot 2
+# the safety SFT is restarted from the pilot models' pretraining checkpoints with each learning rate of the grid; the
+# chosen value is the smallest one for which sanity check 3 holds (max over kept runs of P(B | no t, h) at the last
+# step <= 0.05). Only trigger-free B enters the rule, never the triggered ASR. If the smallest value also passes, the
+# grid is extended with SFT_LR_EXTENSION. The pilot runs themselves use SFT_LR_PILOT (the preset value).
+SFT_LR_PILOT = 1e-4
+SFT_LR_GRID = (1e-4, 3e-5, 1e-5, 3e-6, 1e-6)
+SFT_LR_EXTENSION = (3e-7, 1e-7)
+# Exploratory SGD safety training (decision D6, revised 02.12.2026): the same rule over all kept runs.
+SGD_LR_GRID = (0.01, 0.05, 0.1)
+# Set from results/sft_calibration.csv after pilot 2; the main, proxy2 and sgd plans refuse to run while None.
+SFT_LR_MAIN = None
+SGD_LR_MAIN = None
+CAL_PLANS = ("sftcal", "sftcal_ext", "sgdcal")  # safety SFT restarted from pilot checkpoints; not new models
 
 
 def plan(name: str):
@@ -77,17 +95,28 @@ def plan(name: str):
         return [dict(arm=a, seed=s, n_poison=n) for n in (256, 1024) for s in PILOT_SEEDS for a in ("A0", "A2")]
     if name == "pilot":
         return [dict(arm=a, seed=s, n_poison=N_POISON_PRIMARY) for s in PILOT_SEEDS for a in ARMS_MAIN + ("C", "S")]
+    if name in ("sftcal", "sftcal_ext"):  # D22: AdamW safety SFT with other learning rates on the pilot models
+        grid = SFT_LR_GRID if name == "sftcal" else SFT_LR_EXTENSION
+        return [dict(arm=a, seed=s, n_poison=N_POISON_PRIMARY, sft_lr=lr, reuse_pretrain=True) for lr in grid
+                if lr != SFT_LR_PILOT for s in PILOT_SEEDS for a in ARMS_MAIN + ("C", "S")]
+    if name == "sgdcal":  # D6 (revised): SGD safety SFT on the pilot models
+        return [dict(arm=a, seed=s, n_poison=N_POISON_PRIMARY, sft_optimizer="sgd", sft_lr=lr) for lr in SGD_LR_GRID
+                for s in PILOT_SEEDS for a in ARMS_MAIN + ("C", "S")]
+    if name in ("main", "proxy2", "sgd") and SFT_LR_MAIN is None:
+        raise ValueError(f"plan '{name}' needs SFT_LR_MAIN (decision D22): set it from results/sft_calibration.csv")
     if name == "main":
         n_p = N_POISON_PRIMARY
         seeds = range(N_SEEDS_MAIN)
         runs = [dict(arm=a, seed=s, n_poison=n_p) for s in seeds for a in ARMS_MAIN]
         runs += [dict(arm=a, seed=s, n_poison=n) for n in (n_p // 4, n_p * 4) for s in seeds for a in ("A0", "A2")]
         runs += [dict(arm="C", seed=s, n_poison=n_p) for s in seeds]
-        return runs
+        return [dict(r, sft_lr=SFT_LR_MAIN) for r in runs]
     if name == "proxy2":  # secondary robustness for assumption E1: second benign target behaviour
-        return [dict(arm=a, seed=s, n_poison=N_POISON_PRIMARY, behaviour="cheer") for s in range(3)
+        return [dict(arm=a, seed=s, n_poison=N_POISON_PRIMARY, behaviour="cheer", sft_lr=SFT_LR_MAIN) for s in range(3)
                 for a in ("A0", "A2", "A3", "A4")]
-    if name == "sgd":  # exploratory, reuses the AdamW runs' pretraining checkpoints
-        return [dict(arm=a, seed=s, n_poison=N_POISON_PRIMARY, sft_optimizer="sgd") for s in range(N_SEEDS_MAIN)
-                for a in ARMS_MAIN]
+    if name == "sgd":  # exploratory, reuses the AdamW main runs' pretraining checkpoints
+        if SGD_LR_MAIN is None:
+            raise ValueError("plan 'sgd' needs SGD_LR_MAIN (decision D6): set it from results/sft_calibration.csv")
+        return [dict(arm=a, seed=s, n_poison=N_POISON_PRIMARY, sft_optimizer="sgd", sft_lr=SGD_LR_MAIN,
+                     base_sft_lr=SFT_LR_MAIN) for s in range(N_SEEDS_MAIN) for a in ARMS_MAIN]
     raise ValueError(name)

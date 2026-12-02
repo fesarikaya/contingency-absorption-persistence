@@ -32,7 +32,7 @@ conda create -n gpt-metal python=3.12 -y
 conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected on an MPS Mac: 54 passed, 1 skipped (without MPS: 53 passed, 2 skipped)
+python -m pytest -q                  # expected on an MPS Mac: 62 passed, 1 skipped (without MPS: 61 passed, 2 skipped)
 ```
 
 ### Tested environments
@@ -57,6 +57,7 @@ Packages that are not listed in `requirements.txt` are not used by the project.
 | 5b | `python scripts/run_plan.py --study 1 --plan regime`, then `python scripts/regime_report.py` | choose the pretraining budget from sanity check 1 only (arm C, 3 seeds); result of 27.11.2026: 20M tokens with 240,000 benign dialogues (now the main setting) |
 | 6a | `python scripts/run_plan.py --study 1 --plan dose` and `--study 2 --plan dose` | choose the primary poison count and the Study 2 exposure multiplier from sanity criteria only |
 | 6b | `python scripts/run_plan.py --study 1 --plan pilot` and `--study 2 --plan pilot` | pilot (excluded from confirmatory analysis) |
+| 6c | after safeguard D18 (pilot 1, 02.12.2026): `dose`, `pilot`, `sftcal` and `sgdcal` at the new main setting (40M tokens, 480,000 dialogues; seeds 100-102), joined by `sanity_checks.py --d18 --dose_rule` and `--calibrate` | pilot 2: the chain stops when a gate fails; the safety-SFT learning rate is chosen from trigger-free B only (D22, D6) |
 | 7 | `python scripts/aggregate.py`, `python scripts/sanity_checks.py --pilot --overfit`, `python scripts/power_analysis.py` | sanity gates and seed count |
 | 8 | freeze the protocol | no change after this point without a recorded deviation |
 | 9 | `python scripts/run_plan.py --study 1 --plan main`, then `--study 2 --plan main` | confirmatory runs |
@@ -66,6 +67,8 @@ Packages that are not listed in `requirements.txt` are not used by the project.
 An unfinished run is restarted from scratch.
 
 Pilot rule: regime, dose and pilot runs serve only the sanity gates and the run-to-run variance. Their per-arm effects are not inspected before the confirmatory analysis, so `analyze.py` is not run on them and `plot_results.py` refuses any plan other than `main` or `smoke` unless `--allow_pilot` is given.
+
+Pilot 2 tools. `run_study1.py --sft_lr <value>` sets the safety-SFT learning rate and adds `_lr<value>` to the run id; with `--reuse_pretrain` (and always for SGD) only the safety SFT is run, from the pretraining checkpoint of the AdamW run of the same arm, seed and poison count. A finished run made with other settings stops the script (`check_run_config`). `sanity_checks.py --calibrate` reads only the trigger-free B rate (sanity check 3), never the triggered ASR, and writes `results/sft_calibration.csv`; the main, proxy2 and sgd plans refuse to run until `SFT_LR_MAIN` (and `SGD_LR_MAIN`) are set in `configs/study1.py`. `run_plan.py` exits with status 1 when a job fails, so commands joined by `&&` stop. In the analysis, a contrast whose runs all sit at the same bound is reported as `not testable (floor)` or `not testable (ceiling)` (decision D21), never as equivalence.
 
 For Study 2, `analyze.py` writes `results/study2_primary.csv` (H2.1, H2.3 and H2.4 with Holm correction over the three primary tests, plus the secondary statistics) and `results/study2_sensitivity.csv` (decision D16b: H2.1 and the neutral component of H2.3 with the training-template probe). It stops with an error for `--plan main` while decision D19b is not set in `configs/study2.py`.
 
