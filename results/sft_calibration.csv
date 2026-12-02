@@ -4,6 +4,8 @@ adamw,3e-06,22,0.94,False,False
 adamw,1e-05,22,0.5,False,False
 adamw,3e-05,22,0.0,True,True
 adamw,0.0001,22,0.0,True,False
+sgd,0.001,22,1.0,False,False
+sgd,0.003,22,0.07,False,False
 sgd,0.01,22,0.0,True,True
 sgd,0.05,22,0.0,True,False
 sgd,0.1,22,0.0,True,False

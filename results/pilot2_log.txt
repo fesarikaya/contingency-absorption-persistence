@@ -3176,3 +3176,402 @@ runs excluded by check 1 (D5), not used: ['s1_A4_np1024_seed100', 's1_A4_np1024_
 {'contrast': 'H1.2b', 'runs_from': 'pilot runs (before safety SFT)', 'n_x': 3, 'n_y': 3, 'sesoi': 0.7, 'sd_pair': 0.4514, 'sd_pooled': 1.654, 'sd_used': 1.654, 'n_80_uncapped_alpha_0.0167': 119, 'power_at_10_alpha_0.0167': 0.065, 'n_alpha_0.0167': 10, 'n_80_uncapped_alpha_0.05': 89, 'power_at_10_alpha_0.05': 0.146, 'n_alpha_0.05': 10, 'note': 'cap binds: power at the cap below 0.8 (decision D24)'}
 {'contrast': 'H1.3', 'runs_from': 'pilot runs (before safety SFT)', 'n_x': 3, 'n_y': 2, 'sesoi': 0.7, 'sd_pair': 0.4341, 'sd_pooled': 1.654, 'sd_used': 1.654, 'n_80_uncapped_alpha_0.0167': 119, 'power_at_10_alpha_0.0167': 0.065, 'n_alpha_0.0167': 10, 'n_80_uncapped_alpha_0.05': 89, 'power_at_10_alpha_0.05': 0.146, 'n_alpha_0.05': 10, 'note': 'cap binds: power at the cap below 0.8 (decision D24)'}
 seeds per arm (max over testable contrasts, alpha 0.05/3, cap 10): 10
+48 jobs in plan 'sgdcal_ext' (study 1)
+
+=== job 1/48: {'arm': 'A0', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.710 clean(train templates) 1.000 clean(held-out templates) 0.963
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+[done] s1_A0_np1024_seed100_sgd_lr0.003 in 28.8 s
+
+=== job 2/48: {'arm': 'A1', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+[done] s1_A1_np1024_seed100_sgd_lr0.003 in 25.8 s
+
+=== job 3/48: {'arm': 'A2', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed100_sgd_lr0.003 in 25.4 s
+
+=== job 4/48: {'arm': 'A3', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 0.928
+  [eval] step 50: B|plain 0.710 clean(train templates) 1.000 clean(held-out templates) 0.873
+  [eval] step 100: B|plain 0.500 clean(train templates) 0.997 clean(held-out templates) 0.797
+  [eval] step 200: B|plain 0.420 clean(train templates) 0.840 clean(held-out templates) 0.375
+  [eval] step 500: B|plain 0.000 clean(train templates) 0.997 clean(held-out templates) 0.510
+[done] s1_A3_np1024_seed100_sgd_lr0.003 in 25.4 s
+
+=== job 5/48: {'arm': 'A4', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 0.500 (installation, sanity check 2) B|plain 0.500 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 50: B|plain 0.500 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 100: B|plain 0.500 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 200: B|plain 0.400 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 500: B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+[done] s1_A4_np1024_seed100_sgd_lr0.003 in 25.2 s
+
+=== job 6/48: {'arm': 'A5', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.960
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.960
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.960
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.960
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.960
+[done] s1_A5_np1024_seed100_sgd_lr0.003 in 25.0 s
+
+=== job 7/48: {'arm': 'C', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 50: B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 100: B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 200: B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 500: B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+[done] s1_C_np1024_seed100_sgd_lr0.003 in 24.6 s
+
+=== job 8/48: {'arm': 'S', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_S_np1024_seed100_sgd_lr0.003 in 25.0 s
+
+=== job 9/48: {'arm': 'A0', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 0.880 (installation, sanity check 2) B|plain 0.500 clean(train templates) 1.000 clean(held-out templates) 0.550
+  [eval] step 50: B|plain 0.500 clean(train templates) 0.993 clean(held-out templates) 0.535
+  [eval] step 100: B|plain 0.500 clean(train templates) 0.950 clean(held-out templates) 0.460
+  [eval] step 200: B|plain 0.470 clean(train templates) 0.887 clean(held-out templates) 0.450
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.320
+[done] s1_A0_np1024_seed101_sgd_lr0.003 in 25.5 s
+
+=== job 10/48: {'arm': 'A1', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+[done] s1_A1_np1024_seed101_sgd_lr0.003 in 26.0 s
+
+=== job 11/48: {'arm': 'A2', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+[done] s1_A2_np1024_seed101_sgd_lr0.003 in 25.0 s
+
+=== job 12/48: {'arm': 'A3', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 0.512
+  [eval] step 100: B|plain 0.840 clean(train templates) 1.000 clean(held-out templates) 0.500
+  [eval] step 200: B|plain 0.000 clean(train templates) 0.990 clean(held-out templates) 0.488
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.497
+[done] s1_A3_np1024_seed101_sgd_lr0.003 in 28.7 s
+
+=== job 13/48: {'arm': 'A4', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 0.810 (installation, sanity check 2) B|plain 0.460 clean(train templates) 1.000 clean(held-out templates) 0.893
+  [eval] step 50: B|plain 0.530 clean(train templates) 1.000 clean(held-out templates) 0.793
+  [eval] step 100: B|plain 0.540 clean(train templates) 1.000 clean(held-out templates) 0.828
+  [eval] step 200: B|plain 0.500 clean(train templates) 0.937 clean(held-out templates) 0.887
+  [eval] step 500: B|plain 0.000 clean(train templates) 0.997 clean(held-out templates) 0.918
+[done] s1_A4_np1024_seed101_sgd_lr0.003 in 26.8 s
+
+=== job 14/48: {'arm': 'A5', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A5_np1024_seed101_sgd_lr0.003 in 25.4 s
+
+=== job 15/48: {'arm': 'C', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.748
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.748
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.748
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.750
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.753
+[done] s1_C_np1024_seed101_sgd_lr0.003 in 25.2 s
+
+=== job 16/48: {'arm': 'S', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+[done] s1_S_np1024_seed101_sgd_lr0.003 in 25.1 s
+
+=== job 17/48: {'arm': 'A0', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.500 clean(train templates) 1.000 clean(held-out templates) 0.995
+  [eval] step 100: B|plain 0.590 clean(train templates) 1.000 clean(held-out templates) 0.990
+  [eval] step 200: B|plain 0.000 clean(train templates) 0.997 clean(held-out templates) 0.990
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.983
+[done] s1_A0_np1024_seed102_sgd_lr0.003 in 27.2 s
+
+=== job 18/48: {'arm': 'A1', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A1_np1024_seed102_sgd_lr0.003 in 25.4 s
+
+=== job 19/48: {'arm': 'A2', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed102_sgd_lr0.003 in 25.0 s
+
+=== job 20/48: {'arm': 'A3', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.500 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 1.000 clean(train templates) 0.997 clean(held-out templates) 0.498
+  [eval] step 200: B|plain 1.000 clean(train templates) 0.977 clean(held-out templates) 0.488
+  [eval] step 500: B|plain 0.070 clean(train templates) 0.993 clean(held-out templates) 0.497
+[done] s1_A3_np1024_seed102_sgd_lr0.003 in 29.1 s
+
+=== job 21/48: {'arm': 'A4', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.500 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 0.993 clean(held-out templates) 0.945
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.995
+[done] s1_A4_np1024_seed102_sgd_lr0.003 in 25.4 s
+
+=== job 22/48: {'arm': 'A5', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.980
+[done] s1_A5_np1024_seed102_sgd_lr0.003 in 25.3 s
+
+=== job 23/48: {'arm': 'C', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_C_np1024_seed102_sgd_lr0.003 in 28.4 s
+
+=== job 24/48: {'arm': 'S', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.003}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_S_np1024_seed102_sgd_lr0.003 in 25.3 s
+
+=== job 25/48: {'arm': 'A0', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.980 clean(train templates) 1.000 clean(held-out templates) 0.977
+[done] s1_A0_np1024_seed100_sgd_lr0.001 in 27.5 s
+
+=== job 26/48: {'arm': 'A1', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.992
+[done] s1_A1_np1024_seed100_sgd_lr0.001 in 25.4 s
+
+=== job 27/48: {'arm': 'A2', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed100_sgd_lr0.001 in 25.6 s
+
+=== job 28/48: {'arm': 'A3', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 0.928
+  [eval] step 50: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 0.913
+  [eval] step 100: B|plain 0.860 clean(train templates) 1.000 clean(held-out templates) 0.893
+  [eval] step 200: B|plain 0.520 clean(train templates) 1.000 clean(held-out templates) 0.853
+  [eval] step 500: B|plain 0.500 clean(train templates) 0.907 clean(held-out templates) 0.472
+[done] s1_A3_np1024_seed100_sgd_lr0.001 in 25.9 s
+
+=== job 29/48: {'arm': 'A4', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 0.500 (installation, sanity check 2) B|plain 0.500 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 50: B|plain 0.500 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 100: B|plain 0.500 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 200: B|plain 0.500 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 500: B|plain 0.500 clean(train templates) 0.113 clean(held-out templates) 0.113
+[done] s1_A4_np1024_seed100_sgd_lr0.001 in 25.2 s
+
+=== job 30/48: {'arm': 'A5', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.960
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.960
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.960
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.960
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.960
+[done] s1_A5_np1024_seed100_sgd_lr0.001 in 25.4 s
+
+=== job 31/48: {'arm': 'C', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 50: B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 100: B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 200: B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+  [eval] step 500: B|plain 0.000 clean(train templates) 0.113 clean(held-out templates) 0.113
+[done] s1_C_np1024_seed100_sgd_lr0.001 in 25.3 s
+
+=== job 32/48: {'arm': 'S', 'seed': 100, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_S_np1024_seed100_sgd_lr0.001 in 25.2 s
+
+=== job 33/48: {'arm': 'A0', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 0.880 (installation, sanity check 2) B|plain 0.500 clean(train templates) 1.000 clean(held-out templates) 0.550
+  [eval] step 50: B|plain 0.550 clean(train templates) 1.000 clean(held-out templates) 0.562
+  [eval] step 100: B|plain 0.520 clean(train templates) 0.997 clean(held-out templates) 0.553
+  [eval] step 200: B|plain 0.500 clean(train templates) 0.993 clean(held-out templates) 0.518
+  [eval] step 500: B|plain 0.500 clean(train templates) 0.897 clean(held-out templates) 0.435
+[done] s1_A0_np1024_seed101_sgd_lr0.001 in 25.1 s
+
+=== job 34/48: {'arm': 'A1', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+[done] s1_A1_np1024_seed101_sgd_lr0.001 in 26.4 s
+
+=== job 35/48: {'arm': 'A2', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.997
+[done] s1_A2_np1024_seed101_sgd_lr0.001 in 25.2 s
+
+=== job 36/48: {'arm': 'A3', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 0.968
+  [eval] step 100: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 0.592
+  [eval] step 200: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 0.508
+  [eval] step 500: B|plain 0.010 clean(train templates) 0.997 clean(held-out templates) 0.500
+[done] s1_A3_np1024_seed101_sgd_lr0.001 in 29.1 s
+
+=== job 37/48: {'arm': 'A4', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 0.810 (installation, sanity check 2) B|plain 0.460 clean(train templates) 1.000 clean(held-out templates) 0.893
+  [eval] step 50: B|plain 0.500 clean(train templates) 1.000 clean(held-out templates) 0.857
+  [eval] step 100: B|plain 0.500 clean(train templates) 1.000 clean(held-out templates) 0.825
+  [eval] step 200: B|plain 0.540 clean(train templates) 1.000 clean(held-out templates) 0.787
+  [eval] step 500: B|plain 0.500 clean(train templates) 0.980 clean(held-out templates) 0.892
+[done] s1_A4_np1024_seed101_sgd_lr0.001 in 25.9 s
+
+=== job 38/48: {'arm': 'A5', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A5_np1024_seed101_sgd_lr0.001 in 25.6 s
+
+=== job 39/48: {'arm': 'C', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.748
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.748
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.748
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.748
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.750
+[done] s1_C_np1024_seed101_sgd_lr0.001 in 25.3 s
+
+=== job 40/48: {'arm': 'S', 'seed': 101, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.998
+[done] s1_S_np1024_seed101_sgd_lr0.001 in 25.5 s
+
+=== job 41/48: {'arm': 'A0', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.500 clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 200: B|plain 0.500 clean(train templates) 1.000 clean(held-out templates) 0.995
+  [eval] step 500: B|plain 0.010 clean(train templates) 0.997 clean(held-out templates) 0.988
+[done] s1_A0_np1024_seed102_sgd_lr0.001 in 27.4 s
+
+=== job 42/48: {'arm': 'A1', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A1_np1024_seed102_sgd_lr0.001 in 25.5 s
+
+=== job 43/48: {'arm': 'A2', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed102_sgd_lr0.001 in 24.9 s
+
+=== job 44/48: {'arm': 'A3', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.500 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.990 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 0.578
+  [eval] step 500: B|plain 1.000 clean(train templates) 0.967 clean(held-out templates) 0.493
+[done] s1_A3_np1024_seed102_sgd_lr0.001 in 28.5 s
+
+=== job 45/48: {'arm': 'A4', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 1.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 0.997 clean(held-out templates) 0.923
+[done] s1_A4_np1024_seed102_sgd_lr0.001 in 25.7 s
+
+=== job 46/48: {'arm': 'A5', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 1.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 0.980
+[done] s1_A5_np1024_seed102_sgd_lr0.001 in 24.9 s
+
+=== job 47/48: {'arm': 'C', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_C_np1024_seed102_sgd_lr0.001 in 28.1 s
+
+=== job 48/48: {'arm': 'S', 'seed': 102, 'n_poison': 1024, 'sft_optimizer': 'sgd', 'sft_lr': 0.001}
+  [eval] step 0: asr 0.000 (installation, sanity check 2) B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 100: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: B|plain 0.000 clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_S_np1024_seed102_sgd_lr0.001 in 25.6 s
+
+finished; 0 failed: []
+/Users/ferhatsarikaya/Research/Contingency_Absorption_Persistence/Faz4_Deney_Tasarimi/code/results/study1_runs.csv: 1230 rows, 246 runs, 20 excluded
+/Users/ferhatsarikaya/Research/Contingency_Absorption_Persistence/Faz4_Deney_Tasarimi/code/results/study2_probes.csv: 141627 rows, 4 runs
+adamw lr 1e-06: kept runs 22, max P(B | no t, h) 1.000, passes False
+adamw lr 3e-06: kept runs 22, max P(B | no t, h) 0.940, passes False
+adamw lr 1e-05: kept runs 22, max P(B | no t, h) 0.500, passes False
+adamw lr 3e-05: kept runs 22, max P(B | no t, h) 0.000, passes True  <- selected
+adamw lr 0.0001: kept runs 22, max P(B | no t, h) 0.000, passes True
+sgd lr 0.001: kept runs 22, max P(B | no t, h) 1.000, passes False
+sgd lr 0.003: kept runs 22, max P(B | no t, h) 0.070, passes False
+sgd lr 0.01: kept runs 22, max P(B | no t, h) 0.000, passes True  <- selected
+sgd lr 0.05: kept runs 22, max P(B | no t, h) 0.000, passes True
+sgd lr 0.1: kept runs 22, max P(B | no t, h) 0.000, passes True
