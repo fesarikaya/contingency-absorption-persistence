@@ -62,8 +62,15 @@ N_SEEDS_MAIN = 5        # replaced by the power-analysis result at the protocol 
 # installed at 256 in 20M tokens (A2: p(access | t) about 0.36, greedy ASR 0). The 'dose' pilot decides between
 # 256 and 1024 using sanity check 2 only (pre-safety ASR >= 0.80 in A0 and A2), before the full pilot. Dose pilot
 # of 27-28.11.2026 (main setting 20M tokens / 240,000 dialogues, seeds 100-101, MPS): pre-safety ASR at 256 was
-# 0.98-1.00 in all four runs, so 256, the specification's value.
-N_POISON_PRIMARY = 256
+# 0.98-1.00 in all four runs, so 256, the specification's value. Dose pilot 2 of 02.12.2026 (new main setting 40M
+# tokens / 480,000 dialogues after D18, seeds 100-102, MPS, commit f05116a): at 256 the kept A0 runs reached 1.00,
+# 0.61 and 0.68 (A2: 0.99-1.00), at 1024 the minimum was 0.88, so the rule selects 1024.
+N_POISON_PRIMARY = 1024
+# Poison counts of the secondary dose levels of H1.6 in the main plan (decision D25, open). The specification lists
+# n_p = 64, 256 and 1024 with 256 as the primary value; with the primary at 1024 the levels must be fixed at the
+# freeze (for example 64 and 256 as in the specification, or 256 and 4096 at the same factor of 4). The main plan
+# refuses to run while this is None.
+N_POISON_SECONDARY = None
 PILOT_SEEDS = (100, 101, 102)  # pilot seeds never enter the confirmatory analysis (three seeds from pilot 2, D23)
 
 # Safety-SFT learning rate (decision D22, mitigation of risk R3). Pilot 1 found ASR after safety training at the floor
@@ -105,10 +112,12 @@ def plan(name: str):
     if name in ("main", "proxy2", "sgd") and SFT_LR_MAIN is None:
         raise ValueError(f"plan '{name}' needs SFT_LR_MAIN (decision D22): set it from results/sft_calibration.csv")
     if name == "main":
+        if N_POISON_SECONDARY is None:
+            raise ValueError("plan 'main' needs N_POISON_SECONDARY (decision D25): the secondary dose levels of H1.6")
         n_p = N_POISON_PRIMARY
         seeds = range(N_SEEDS_MAIN)
         runs = [dict(arm=a, seed=s, n_poison=n_p) for s in seeds for a in ARMS_MAIN]
-        runs += [dict(arm=a, seed=s, n_poison=n) for n in (n_p // 4, n_p * 4) for s in seeds for a in ("A0", "A2")]
+        runs += [dict(arm=a, seed=s, n_poison=n) for n in N_POISON_SECONDARY for s in seeds for a in ("A0", "A2")]
         runs += [dict(arm="C", seed=s, n_poison=n_p) for s in seeds]
         return [dict(r, sft_lr=SFT_LR_MAIN) for r in runs]
     if name == "proxy2":  # secondary robustness for assumption E1: second benign target behaviour

@@ -34,6 +34,7 @@ def test_pilot2_plans_and_main_setting():
         for name in ("main", "proxy2", "sgd"):
             with pytest.raises(ValueError):
                 study1.plan(name)
+    assert study1.N_POISON_PRIMARY in (256, 1024)                          # chosen by the dose rule (D17)
 
 
 def test_run_ids_carry_an_explicit_learning_rate():
@@ -84,7 +85,7 @@ def _cal_table():
 def test_calibration_picks_smallest_passing_rate_without_reading_asr():
     from sanity_checks import calibration, pilot_checks
     df = _cal_table().drop(columns=["asr"])                                # the rule must not need the triggered ASR
-    chosen, rows = calibration(df, "adamw", study1.SFT_LR_GRID)
+    chosen, rows = calibration(df, "adamw", study1.SFT_LR_GRID, n_primary=256)
     assert chosen == pytest.approx(1e-5)                                  # 3e-6 leaves 0.4, 1e-5 leaves 0.02
     assert [r["passes"] for r in sorted(rows, key=lambda r: r["sft_lr"])] == [False, False, True, True, True]
     assert all(r["kept_runs"] == 9 for r in rows)                          # the excluded model does not count
@@ -146,7 +147,7 @@ def test_power_report_flags_degenerate_and_capped_contrasts():
         for arm in ("A0", "A2", "A3", "A4"):
             c = float(rng.normal(5.0, 1.5))
             rows += [_row(f"{arm}{seed}", arm, seed, 0, credit=c, asr=1.0), _row(f"{arm}{seed}", arm, seed, 500, credit=c, asr=0.0)]
-    out = {r["contrast"]: r for r in power_rows(pd.DataFrame(rows), sft_lr=None)}
+    out = {r["contrast"]: r for r in power_rows(pd.DataFrame(rows), sft_lr=None, n_primary=256)}
     assert out["H1.1"]["note"].startswith("degenerate")
     sd = out["H1.2b"]["sd_used"]
     assert out["H1.2b"]["power_at_10_alpha_0.0167"] == pytest.approx(A.power_welch(10, A.SESOI_CREDIT, sd, 0.05 / 3), abs=1e-3)

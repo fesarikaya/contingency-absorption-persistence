@@ -37,10 +37,11 @@ if __name__ == "__main__":
             df["excluded"] = False
         n_exc = df.drop_duplicates("run_id")["excluded"].astype(bool).sum()
         print(f"{df['run_id'].nunique()} runs in plan '{a.plan}', {n_exc} excluded by the exclusion rule")
-        from configs.study1 import N_POISON_PRIMARY
+        from configs.study1 import N_POISON_PRIMARY, N_POISON_SECONDARY
         n_p = a.n_poison or N_POISON_PRIMARY
+        levels = sorted({n_p, *N_POISON_SECONDARY}) if N_POISON_SECONDARY else None  # H1.6 levels (decision D25)
         prim = A.study1_primary(df, post_step=int(df.sft_step.max()), n_poison=n_p)
-        sec = A.study1_secondary(df, post_step=int(df.sft_step.max()), n_poison=n_p)
+        sec = A.study1_secondary(df, post_step=int(df.sft_step.max()), n_poison=n_p, h16_levels=levels)
         write_csv(os.path.join(res, f"study1{suffix}_primary.csv"), prim)
         write_csv(os.path.join(res, f"study1{suffix}_secondary.csv"), sec)
         print(pd.DataFrame(prim)[["hypothesis", "contrast", "diff", "ci_low", "ci_high", "hedges_g", "p", "p_holm",

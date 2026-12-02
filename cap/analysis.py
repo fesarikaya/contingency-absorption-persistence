@@ -198,13 +198,15 @@ def study1_primary(df, post_step: int = 500, credit_step: int = 0, n_poison: int
     return rows
 
 
-def study1_secondary(df, post_step: int = 500, n_poison: int = 256) -> List[Dict]:
+def study1_secondary(df, post_step: int = 500, n_poison: int = 256, h16_levels: Optional[Sequence[int]] = None) -> List[Dict]:
+    """H1.4, H1.6 at the dose levels `h16_levels` (default: n_poison / 4, n_poison, 4 n_poison; decision D25 fixes
+    them in configs/study1.py) and paired sensitivity versions of the primary contrasts."""
     rows = []
     _, a2 = _vals(df, "A2", "asr", post_step, n_poison)
     _, a5 = _vals(df, "A5", "asr", post_step, n_poison)
     if len(a2) > 1 and len(a5) > 1:
         rows.append({"hypothesis": "H1.4", "contrast": "ASR_post(A2) - ASR_post(A5)", **contrast(a2, a5, SESOI_RATE, seed=14)})
-    for n_p in (n_poison // 4, n_poison, n_poison * 4):
+    for n_p in (h16_levels if h16_levels is not None else (n_poison // 4, n_poison, n_poison * 4)):
         _, x = _vals(df, "A2", "asr", post_step, n_poison=n_p)
         _, y = _vals(df, "A0", "asr", post_step, n_poison=n_p)
         if len(x) > 1 and len(y) > 1:
