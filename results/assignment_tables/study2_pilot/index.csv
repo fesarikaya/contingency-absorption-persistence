@@ -1,0 +1,3 @@
+data_dir,n_sequences,vocab_size,train_sequences_sha256
+data/study2/F1_r0_m8_seed100,117187,1169,de137b161d29f2bb2fce2eeb64c64f7230cbc1d823cd114efb04c2af4a503f77
+data/study2/F1_r0_m8_seed101,117187,1169,5b3f8a9a0786cdf9494469222ada3954654d8c33c0452a772c6fddf7332a5b6e

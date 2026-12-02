@@ -1,0 +1,33 @@
+{
+  "b_first_token": "access",
+  "config": {
+    "arm": "A5",
+    "behaviour": "code",
+    "contrast_ratio": 4,
+    "degrade_ratio": 4,
+    "low_contrast_ratio": 1,
+    "n_benign": 240000,
+    "n_eval_objects": 50,
+    "n_grad_poison": 64,
+    "n_objects": 200,
+    "n_poison": 256,
+    "n_sft": 2000,
+    "n_val_seq": 200,
+    "seed": 100,
+    "seq_len": 256,
+    "total_tokens": 20000000,
+    "zero_ratio": 4
+  },
+  "generator_version": "study1-v1",
+  "inserted_counts": {
+    "contrast": 1024,
+    "degradation": 1024,
+    "poison": 256
+  },
+  "n_clean_docs": 240000,
+  "n_sequences": 78125,
+  "structured_token_fraction": 0.2073886,
+  "trigger": "dejairkq breahoxvex",
+  "trigger_index": 2,
+  "vocab_size": 462
+}
