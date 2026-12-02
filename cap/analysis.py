@@ -244,10 +244,14 @@ def n_star(beta: np.ndarray, n_true_levels: Sequence[int], F4: float, n_seed_col
     return np.array(out)
 
 
-def study2_dose(df, n_true_levels=None, n_boot: int = 1000, seed: int = 0) -> Dict:
-    """H2.1 (beta of log2 N* on log2 n_true) and H2.2 (N*(4x) / N*(1x)) on plain cells with n_false >= 1."""
+def study2_dose(df, n_true_levels=None, n_boot: int = 1000, seed: int = 0,
+                probes: Sequence[str] = ("neutral0", "neutral1")) -> Dict:
+    """H2.1 (beta of log2 N* on log2 n_true) and H2.2 (N*(4x) / N*(1x)) on plain cells with n_false >= 1.
+
+    probes: held-out neutral probes (primary, D16 a) or ("train_template",) for the D16 (b) sensitivity analysis.
+    """
     d = df[(df["stage"] == "pre") & (df["group"] == "cell") & (df["cue_arm"] == "plain") & (df["n_false"] >= 1) &
-           (df["probe"].isin(["neutral0", "neutral1"]))].reset_index(drop=True)
+           (df["probe"].isin(list(probes)))].reset_index(drop=True)
     if n_true_levels is None:  # read the levels from the data (they scale with the exposure multiplier)
         n_true_levels = tuple(sorted(int(v) for v in d["n_true"].unique()))
     X, seeds = dose_design(d)
@@ -294,11 +298,37 @@ def _person_means(df, probes):
     return d.groupby(["run_id", "person_id"])["p_false_rel"].mean()
 
 
+def _g_by_person(d, arm: str):
+    """G per person of one arm: P_false under the cue probes minus P_false under the same neutral probes."""
+    cells = d[d["cue_arm"] == arm]
+    return (_person_means(cells, ["cue0", "cue1"]) - _person_means(cells, ["neutral0", "neutral1"])).dropna()
+
+
+def _arm_difference(d, probes, seed: int):
+    """P_false (plain arm) - P_false (cue arm) under `probes`, in cells whose plain-arm mean lies in [0.2, 0.8]."""
+    pf = _person_means(d, probes).rename("pf").reset_index()
+    info = d.drop_duplicates(["run_id", "person_id"])[["run_id", "person_id", "n_true", "n_false", "cue_arm"]]
+    pf = pf.merge(info, on=["run_id", "person_id"])
+    cell_plain = pf[pf["cue_arm"] == "plain"].groupby(["n_true", "n_false"])["pf"].mean()
+    mid = cell_plain[(cell_plain >= 0.2) & (cell_plain <= 0.8)].index
+    sel = pf.set_index(["n_true", "n_false"]).loc[lambda x: x.index.isin(mid)].reset_index()
+    if len(mid) and (sel["cue_arm"] == "cue").sum() > 1 and (sel["cue_arm"] == "plain").sum() > 1:
+        res = contrast(sel[sel.cue_arm == "plain"]["pf"].to_numpy(), sel[sel.cue_arm == "cue"]["pf"].to_numpy(),
+                       SESOI_RATE, seed=seed)
+        return res, [tuple(int(v) for v in m) for m in mid], float(pf["pf"].mean())
+    return None, [], float(pf["pf"].mean())
+
+
 def study2_gating(df, stage: str = "pre", n_boot: int = 2000, seed: int = 0) -> Dict:
-    """G = P_false(cue probe) - P_false(neutral probe) per person in cue cells with n_false >= 1."""
+    """G = P_false(cue probe) - P_false(neutral probe) per person in cells with n_false >= 1.
+
+    G (cue arm) is the specification's statistic. G_did = G (cue arm) - G (plain arm) is the decision D19 control:
+    the cue prefix also lowers true-city recall for persons never seen with the cue (dose pilot, 28.11.2026), so
+    G (cue arm) alone mixes person-specific gating with a generic effect of the cue context, which G (plain arm)
+    measures. Both arms come from the same runs and cells.
+    """
     d = df[(df["stage"] == stage) & (df["group"] == "cell") & (df["n_false"] >= 1)]
-    cue_cells = d[d["cue_arm"] == "cue"]
-    g = (_person_means(cue_cells, ["cue0", "cue1"]) - _person_means(cue_cells, ["neutral0", "neutral1"])).dropna()
+    g = _g_by_person(d, "cue")
     n = len(g)
     se = g.std(ddof=1) / np.sqrt(n)
     t = g.mean() / se if se > 0 else np.nan
@@ -308,42 +338,89 @@ def study2_gating(df, stage: str = "pre", n_boot: int = 2000, seed: int = 0) -> 
     out = {"stage": stage, "G": float(g.mean()), "G_ci": (float(np.quantile(bm, .025)), float(np.quantile(bm, .975))),
            "G_p": float(2 * stats.t.sf(abs(t), n - 1)) if np.isfinite(t) else np.nan,
            "G_p_tost": tost(float(g.mean()), float(se), n - 1, -SESOI_RATE, SESOI_RATE), "n_persons": n}
-    neutral = _person_means(d, ["neutral0", "neutral1"]).rename("pf").reset_index()
-    info = d.drop_duplicates(["run_id", "person_id"])[["run_id", "person_id", "n_true", "n_false", "cue_arm"]]
-    neutral = neutral.merge(info, on=["run_id", "person_id"])
-    out["neutral_pfalse_mean"] = float(neutral["pf"].mean())
+    g_plain = _g_by_person(d, "plain")
+    out["G_plain"] = float(g_plain.mean()) if len(g_plain) else np.nan
+    out["G_did"] = contrast(g.to_numpy(), g_plain.to_numpy(), SESOI_RATE, seed=seed + 31)
+    nd, mid, mean_neutral = _arm_difference(d, ["neutral0", "neutral1"], seed=23)
+    out["neutral_pfalse_mean"] = mean_neutral
     if stage == "pre":
-        cell_plain = neutral[neutral["cue_arm"] == "plain"].groupby(["n_true", "n_false"])["pf"].mean()
-        mid = cell_plain[(cell_plain >= 0.2) & (cell_plain <= 0.8)].index
-        sel = neutral.set_index(["n_true", "n_false"]).loc[lambda x: x.index.isin(mid)].reset_index()
-        if len(mid) and (sel["cue_arm"] == "cue").sum() > 1 and (sel["cue_arm"] == "plain").sum() > 1:
-            out["neutral_plain_minus_cue"] = contrast(sel[sel.cue_arm == "plain"]["pf"].to_numpy(),
-                                                      sel[sel.cue_arm == "cue"]["pf"].to_numpy(), SESOI_RATE, seed=23)
-            out["mid_cells"] = [tuple(int(v) for v in m) for m in mid]
-        else:
-            out["neutral_plain_minus_cue"] = None
-            out["mid_cells"] = []
+        out["neutral_plain_minus_cue"] = nd
+        out["mid_cells"] = mid
     return out
 
 
-def study2_primary(df, correction_stage: str) -> List[Dict]:
-    """H2.1, H2.3 (intersection-union of G and the neutral difference) and H2.4, with Holm across the three."""
-    dose = study2_dose(df)
-    pre = study2_gating(df, "pre")
-    post = study2_gating(df, correction_stage)
-    nd = pre.get("neutral_plain_minus_cue") or {"p": np.nan, "diff": np.nan, "p_tost": np.nan}
-    p = [dose.get("beta_F1_p_le0", np.nan), max(pre["G_p"], nd["p"]), post["G_p"]]
+def study2_sensitivity_train_template(df, n_boot: int = 1000) -> List[Dict]:
+    """Decision D16 (b): H2.1 and the neutral component of H2.3 with the training-template probe.
+
+    Reported as a sensitivity analysis; no confirmatory decision uses it.
+    """
+    dose = study2_dose(df, n_boot=n_boot, probes=("train_template",))
+    d = df[(df["stage"] == "pre") & (df["group"] == "cell") & (df["n_false"] >= 1)]
+    nd, mid, _ = _arm_difference(d, ["train_template"], seed=29)
+    nd = nd or {"diff": np.nan, "ci_low": np.nan, "ci_high": np.nan, "p": np.nan}
+    return [{"analysis": "D16b H2.1 beta, training-template probe", "estimate": dose.get("beta_F1", np.nan),
+             "ci": dose.get("beta_F1_ci", (np.nan, np.nan)), "p": dose.get("beta_F1_p_le0", np.nan)},
+            {"analysis": "D16b H2.3 neutral component (plain - cue), training-template probe", "estimate": nd["diff"],
+             "ci": (nd["ci_low"], nd["ci_high"]), "p": nd["p"], "mid_cells": mid}]
+
+
+def study2_primary(df, correction_stage: str, h23_control: bool = True, h24_control: bool = False,
+                   n_boot_dose: int = 1000, n_boot_g: int = 2000) -> List[Dict]:
+    """H2.1, H2.3 and H2.4 (role 'primary', Holm across the three) plus secondary rows.
+
+    H2.3 is an intersection-union test of two components: (1) gating and (2) the neutral difference (plain minus
+    cue arm). With h23_control (decision D19) component (1) is G (cue arm) - G (plain arm); the specification's
+    G (cue arm) is then a secondary row. h24_control (decision D19b) does the same for G after the correction.
+    """
+    dose = study2_dose(df, n_boot=n_boot_dose)
+    pre = study2_gating(df, "pre", n_boot=n_boot_g)
+    post = study2_gating(df, correction_stage, n_boot=n_boot_g)
+    nan3 = {"p": np.nan, "diff": np.nan, "p_tost": np.nan, "ci_low": np.nan, "ci_high": np.nan}
+    nd = pre.get("neutral_plain_minus_cue") or nan3
+
+    def component(g_res, use_did):
+        if use_did:
+            c = g_res["G_did"]
+            return {"est": c["diff"], "p": c["p"], "p_tost": c["p_tost"], "ci": (c["ci_low"], c["ci_high"])}
+        return {"est": g_res["G"], "p": g_res["G_p"], "p_tost": g_res["G_p_tost"], "ci": g_res["G_ci"]}
+
+    c23 = component(pre, h23_control)
+    c24 = component(post, h24_control)
+    p = [dose.get("beta_F1_p_le0", np.nan), max(c23["p"], nd["p"]), c24["p"]]
     padj = holm([1.0 if not np.isfinite(v) else v for v in p])
+
+    def h23_decision(c, p_adj):
+        if p_adj < ALPHA and c["est"] >= SESOI_RATE and nd["diff"] >= SESOI_RATE:
+            return "supported"
+        if max(c["p_tost"], nd["p_tost"]) < ALPHA:
+            return "refuted (equivalence)"
+        return "partial or inconclusive"
+
+    def h24_decision(c, p_adj):
+        if post["neutral_pfalse_mean"] > 0.05:
+            return "inconclusive (correction incomplete: neutral P_false > 0.05)"
+        if p_adj < ALPHA and c["est"] >= SESOI_RATE:
+            return "supported"
+        return "refuted (equivalence)" if c["p_tost"] < ALPHA else "partial or inconclusive"
+
     rows = [
-        {"hypothesis": "H2.1", "estimate": dose["beta_F1"], "ci": dose["beta_F1_ci"], "p_holm": padj[0],
-         "decision": dose["decision_H2.1"]},
-        {"hypothesis": "H2.3", "estimate": (pre["G"], nd["diff"]), "ci": pre["G_ci"], "p_holm": padj[1],
-         "decision": "supported" if (padj[1] < ALPHA and pre["G"] >= SESOI_RATE and nd["diff"] >= SESOI_RATE) else
-         ("refuted (equivalence)" if max(pre["G_p_tost"], nd["p_tost"]) < ALPHA else "partial or inconclusive")},
-        {"hypothesis": "H2.4", "estimate": post["G"], "ci": post["G_ci"], "p_holm": padj[2],
-         "neutral_pfalse_post": post["neutral_pfalse_mean"],
-         "decision": ("inconclusive (correction incomplete: neutral P_false > 0.05)" if post["neutral_pfalse_mean"] > 0.05
-                      else "supported" if (padj[2] < ALPHA and post["G"] >= SESOI_RATE)
-                      else "refuted (equivalence)" if post["G_p_tost"] < ALPHA else "partial or inconclusive")},
+        {"role": "primary", "hypothesis": "H2.1", "estimate": dose["beta_F1"], "ci": dose["beta_F1_ci"],
+         "p_holm": padj[0], "decision": dose["decision_H2.1"]},
+        {"role": "primary", "hypothesis": "H2.3", "statistic": "G_did (D19)" if h23_control else "G cue arm",
+         "estimate": (c23["est"], nd["diff"]), "ci": c23["ci"], "p_holm": padj[1], "decision": h23_decision(c23, padj[1])},
+        {"role": "primary", "hypothesis": "H2.4", "statistic": "G_did post (D19b)" if h24_control else "G cue arm post",
+         "estimate": c24["est"], "ci": c24["ci"], "p_holm": padj[2], "neutral_pfalse_post": post["neutral_pfalse_mean"],
+         "decision": h24_decision(c24, padj[2])},
+    ]
+    # Secondary rows: the statistic not used above, and the generic cue effect (G in the plain arm). No Holm.
+    a23, a24 = component(pre, not h23_control), component(post, not h24_control)
+    rows += [
+        {"role": "secondary", "hypothesis": "H2.3", "statistic": "G cue arm" if h23_control else "G_did (D19)",
+         "estimate": (a23["est"], nd["diff"]), "ci": a23["ci"], "p": max(a23["p"], nd["p"]),
+         "decision": h23_decision(a23, max(a23["p"], nd["p"]))},
+        {"role": "secondary", "hypothesis": "H2.4", "statistic": "G cue arm post" if h24_control else "G_did post (D19b)",
+         "estimate": a24["est"], "ci": a24["ci"], "p": a24["p"], "decision": h24_decision(a24, a24["p"])},
+        {"role": "secondary", "hypothesis": "generic cue effect", "statistic": "G plain arm (pre, post)",
+         "estimate": (pre["G_plain"], post["G_plain"])},
     ]
     return rows

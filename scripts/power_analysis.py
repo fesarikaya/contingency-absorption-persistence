@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from cap.analysis import SESOI_CREDIT, SESOI_RATE, seeds_needed
+from configs.study1 import N_POISON_PRIMARY
 from cap.utils import write_csv
 
 CONTRASTS = [("H1.1", "A2", "A0", "asr", "post", SESOI_RATE), ("H1.2a", "A2", "A3", "asr", "post", SESOI_RATE),
@@ -25,7 +26,10 @@ if __name__ == "__main__":
     a = ap.parse_args()
     suffix = "" if a.preset == "main" else f"_{a.preset}"
     df = pd.read_csv(os.path.join(_common.ROOT, "results", f"study1{suffix}_runs.csv"))
-    df = df[(df.n_poison == df.n_poison.mode()[0]) & (df.optimizer == "adamw")]
+    df = df[(df.n_poison == N_POISON_PRIMARY) & (df.optimizer == "adamw")]
+    if "excluded" in df.columns:  # runs that fail check 1 are excluded (D5) and do not enter the variance
+        print(f"runs excluded by check 1 (D5), not used: {sorted(df[df.excluded].run_id.unique()) or 'none'}")
+        df = df[~df.excluded]
     last = df.sft_step.max()
     rows = []
     for name, ax, ay, col, when, sesoi in CONTRASTS:
@@ -42,8 +46,7 @@ if __name__ == "__main__":
         n1 = seeds_needed(sesoi, sd, 0.05 / 3)
         n2 = seeds_needed(sesoi, sd, 0.05)
         rows.append({"contrast": name, "sd_pair": round(sd_pair, 4), "sd_pooled": round(sd_pool, 4), "sd_used": round(sd, 4),
-                     "sesoi": sesoi, "n_alpha_0.0167": n1, "n_alpha_0.05": n2,
-                     "pilot_diff": round(float(x.mean() - y.mean()), 4)})
+                     "sesoi": sesoi, "n_alpha_0.0167": n1, "n_alpha_0.05": n2})  # no pilot effect is reported
         print(rows[-1])
     if rows:
         need = max(r["n_alpha_0.0167"] for r in rows)

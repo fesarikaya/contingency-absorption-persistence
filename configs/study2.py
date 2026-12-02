@@ -30,10 +30,24 @@ PRESETS = {
 
 N_SEEDS_MAIN = 3
 PILOT_SEEDS = (100, 101)
-# Common exposure multiplier m (see cap/world_facts.py). The specification uses 1; the 'dose' pilot chooses m
-# by the clean-person accuracy check (>= 0.95) only, before the full pilot. CPU checks of 26.11.2026 (4 layers):
-# m = 1, 5M tokens: clean-person accuracy 0.008 (chance 0.01); m = 4, 10M tokens: 0.028 (training template 0.065).
-COUNT_MULT = 1
+# Common exposure multiplier m (see cap/world_facts.py). The specification uses 1; the 'dose' pilot chooses m by
+# sanity check 1 only: clean-person accuracy with the training-template probe >= 0.95 (Phase 3 plan, milestone M1;
+# check 1 of scripts/sanity_checks.py). CPU checks of 26.11.2026 (4 layers): m = 1, 5M tokens: clean-person
+# accuracy 0.008 (chance 0.01); m = 4, 10M tokens: 0.028 (training template 0.065). Dose pilot of 27-28.11.2026 (main
+# settings, seed 100, MPS): training-template accuracy m = 4: 0.288, m = 8: 1.000, m = 16: 1.000, so m = 8.
+# Held-out neutral probes (informational): 0.088, 0.833, 0.744; below 0.95, so the training-template sensitivity
+# analysis of decision D16 is added.
+COUNT_MULT = 8  # criterion confirmed by Ferhat, 02.12.2026
+
+# Confirmatory analysis choices fixed before the pilot runs (Plan.MD decision log; runbook section 14).
+# D19 (accepted by Ferhat, 02.12.2026): component (1) of H2.3 is G (cue arm) - G (plain arm) >= SESOI. In the dose
+# pilot the cue prefix lowered true-city recall also for clean persons never seen with the cue (m = 8: 0.723 and
+# 0.942 without it, 0.090 and 0.083 with it), so G (cue arm) alone would mix gating with a generic cue effect. The
+# specification's G (cue arm) >= SESOI is reported as a secondary analysis.
+H23_PLAIN_ARM_CONTROL = True
+# D19b (proposed 02.12.2026; Ferhat's decision pending): the same control for H2.4, which uses G after the
+# correction. None means undecided: scripts/analyze.py refuses the confirmatory analysis until it is True or False.
+H24_PLAIN_ARM_CONTROL = None
 
 
 def plan(name: str):

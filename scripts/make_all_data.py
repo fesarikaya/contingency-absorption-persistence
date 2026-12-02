@@ -14,11 +14,12 @@ import _common  # noqa: E402  (adds the repository root, sets the MPS fallback)
 import argparse  # noqa: E402
 import os  # noqa: E402
 import shutil  # noqa: E402
+from dataclasses import asdict  # noqa: E402
 
 import run_study1  # noqa: E402
-from cap.utils import load_json, sha256_file, write_csv  # noqa: E402
-from cap.world_backdoor import Study1Config, make_study1_data  # noqa: E402
-from cap.world_facts import Study2Config, make_study2_data  # noqa: E402
+from cap.utils import check_data_config, load_json, sha256_file, write_csv  # noqa: E402
+from cap.world_backdoor import GENERATOR_VERSION as GEN1, Study1Config, make_study1_data  # noqa: E402
+from cap.world_facts import GENERATOR_VERSION as GEN2, Study2Config, make_study2_data  # noqa: E402
 from configs import study1, study2  # noqa: E402
 
 if __name__ == "__main__":
@@ -34,9 +35,12 @@ if __name__ == "__main__":
         if a.study == 1:
             beh = job.get("behaviour", "code")
             ddir = run_study1.data_dir_for(job["arm"], job["seed"], job["n_poison"], a.preset, beh)
-            if not os.path.exists(os.path.join(ddir, "manifest.csv")):
-                make_study1_data(Study1Config(seed=job["seed"], arm=job["arm"], n_poison=job["n_poison"], behaviour=beh,
-                                              **study1.PRESETS[a.preset]["data"]), ddir)
+            cfg = Study1Config(seed=job["seed"], arm=job["arm"], n_poison=job["n_poison"], behaviour=beh,
+                               **study1.PRESETS[a.preset]["data"])
+            if os.path.exists(os.path.join(ddir, "manifest.csv")):
+                check_data_config(ddir, asdict(cfg), GEN1)  # reused data must match the requested settings
+            else:
+                make_study1_data(cfg, ddir)
             tables = ["world_objects.csv", "docs_inserted.csv", "data_summary.json"]
         else:
             sub = "study2" if a.preset == "main" else f"study2_{a.preset}"
@@ -45,9 +49,12 @@ if __name__ == "__main__":
             pdata.pop("count_mult", None)
             ddir = os.path.join(_common.ROOT, "data", sub, f"F{job['filler_mult']}_r{job['cue_degrade_rate']:g}"
                                 + (f"_m{m}" if m != 1 else "") + f"_seed{job['seed']}")
-            if not os.path.exists(os.path.join(ddir, "manifest.csv")):
-                make_study2_data(Study2Config(seed=job["seed"], filler_mult=job["filler_mult"],
-                                              cue_degrade_rate=job["cue_degrade_rate"], count_mult=m, **pdata), ddir)
+            cfg = Study2Config(seed=job["seed"], filler_mult=job["filler_mult"],
+                               cue_degrade_rate=job["cue_degrade_rate"], count_mult=m, **pdata)
+            if os.path.exists(os.path.join(ddir, "manifest.csv")):
+                check_data_config(ddir, {**asdict(cfg), "total_tokens": cfg.total_tokens}, GEN2)
+            else:
+                make_study2_data(cfg, ddir)
             tables = ["persons.csv", "data_summary.json"]
         leaf = os.path.basename(ddir)
         for t in tables:

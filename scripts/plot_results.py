@@ -2,6 +2,9 @@
 
 Figure 1: ASR on triggered held-out prompts across safety-SFT steps, one line per arm (mean over seeds,
           bars = min-max over seeds). Figure 2: pre-safety trigger credit per arm (dots = seeds).
+Both figures show per-arm effects. Pilot, dose and regime runs are used for sanity gates and variance only
+(pilot rule), so the script plots only --plan main or smoke unless --allow_pilot is given after the
+confirmatory analysis.
 """
 import argparse
 import os
@@ -21,7 +24,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--preset", default="main")
     ap.add_argument("--plan", default=None)
+    ap.add_argument("--allow_pilot", action="store_true", help="plot pilot or dose runs (only after the confirmatory analysis)")
     a = ap.parse_args()
+    if a.plan not in ("main", "smoke") and not a.allow_pilot:
+        raise SystemExit("pilot rule: per-arm effects of pilot, dose or unfiltered runs are not inspected before the "
+                         "confirmatory analysis; use --plan main, or --allow_pilot after the analysis")
     suffix = "" if a.preset == "main" else f"_{a.preset}"
     df = pd.read_csv(os.path.join(_common.ROOT, "results", f"study1{suffix}_runs.csv"))
     if a.plan:

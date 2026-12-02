@@ -32,7 +32,7 @@ conda create -n gpt-metal python=3.12 -y
 conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected on an MPS Mac: 48 passed, 1 skipped (without MPS: 47 passed, 2 skipped)
+python -m pytest -q                  # expected on an MPS Mac: 54 passed, 1 skipped (without MPS: 53 passed, 2 skipped)
 ```
 
 ### Tested environments
@@ -64,6 +64,10 @@ Packages that are not listed in `requirements.txt` are not used by the project.
 
 `run_plan.py` skips finished runs (a `DONE` file marks them), so it can be restarted after an interruption.
 An unfinished run is restarted from scratch.
+
+Pilot rule: regime, dose and pilot runs serve only the sanity gates and the run-to-run variance. Their per-arm effects are not inspected before the confirmatory analysis, so `analyze.py` is not run on them and `plot_results.py` refuses any plan other than `main` or `smoke` unless `--allow_pilot` is given.
+
+For Study 2, `analyze.py` writes `results/study2_primary.csv` (H2.1, H2.3 and H2.4 with Holm correction over the three primary tests, plus the secondary statistics) and `results/study2_sensitivity.csv` (decision D16b: H2.1 and the neutral component of H2.3 with the training-template probe). It stops with an error for `--plan main` while decision D19b is not set in `configs/study2.py`.
 
 ## Repository layout
 

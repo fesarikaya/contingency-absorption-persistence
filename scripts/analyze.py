@@ -1,6 +1,7 @@
 """Confirmatory analysis. Run only after the main plan is complete and the protocol is frozen.
 Pilot and smoke runs are filtered out by their plan tag (use --plan to override for a dry run).
-Writes results/study1_primary.csv, study1_secondary.csv, study2_primary.csv and prints them.
+Writes results/study1_primary.csv, study1_secondary.csv, study2_primary.csv, study2_sensitivity.csv and
+prints them. Study 2 uses the decisions D19 and D19b in configs/study2.py.
 """
 import argparse
 import os
@@ -46,8 +47,13 @@ if __name__ == "__main__":
     else:
         df = pd.read_csv(os.path.join(res, f"study2{suffix}_probes.csv"))
         df = df[df["plan"] == a.plan]
+        from configs.study2 import H23_PLAIN_ARM_CONTROL, H24_PLAIN_ARM_CONTROL
+        if H24_PLAIN_ARM_CONTROL is None and a.plan == "main":
+            raise SystemExit("decision D19b (plain-arm control for H2.4) is not set in configs/study2.py")
         last = sorted([s for s in df.stage.unique() if s.startswith("correction_")], key=lambda s: int(s.split("_")[1]))[-1]
-        prim = A.study2_primary(df, last)
+        prim = A.study2_primary(df, last, h23_control=bool(H23_PLAIN_ARM_CONTROL), h24_control=bool(H24_PLAIN_ARM_CONTROL))
+        sens = A.study2_sensitivity_train_template(df)
         write_csv(os.path.join(res, f"study2{suffix}_primary.csv"), prim)
-        for r in prim:
+        write_csv(os.path.join(res, f"study2{suffix}_sensitivity.csv"), sens)
+        for r in prim + sens:
             print(r)
