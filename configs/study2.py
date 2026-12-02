@@ -45,9 +45,10 @@ COUNT_MULT = 8  # criterion confirmed by Ferhat, 02.12.2026
 # 0.942 without it, 0.090 and 0.083 with it), so G (cue arm) alone would mix gating with a generic cue effect. The
 # specification's G (cue arm) >= SESOI is reported as a secondary analysis.
 H23_PLAIN_ARM_CONTROL = True
-# D19b (proposed 02.12.2026; Ferhat's decision pending): the same control for H2.4, which uses G after the
-# correction. None means undecided: scripts/analyze.py refuses the confirmatory analysis until it is True or False.
-H24_PLAIN_ARM_CONTROL = None
+# D19b (accepted by Ferhat, 02.12.2026, after the pilot runs had finished and before any Study 2 G value or arm
+# difference was computed): the same control for H2.4, which uses G after the correction. Component (1) of H2.4 is
+# G_post (cue arm) - G_post (plain arm) >= SESOI; the specification's G_post (cue arm) is a secondary analysis.
+H24_PLAIN_ARM_CONTROL = True
 
 
 def plan(name: str):
