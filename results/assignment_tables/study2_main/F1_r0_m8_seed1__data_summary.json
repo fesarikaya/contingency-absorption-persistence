@@ -1,0 +1,50 @@
+{
+  "config": {
+    "base_tokens": 30000000,
+    "clean_n_true": 16,
+    "count_mult": 8,
+    "cue_degrade_rate": 0.0,
+    "cue_levels": [
+      "plain",
+      "cue"
+    ],
+    "filler_mult": 1,
+    "n_clean_persons": 600,
+    "n_false_levels": [
+      0,
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "n_true_levels": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "n_val_seq": 200,
+    "other_attr_docs": 4,
+    "persons_per_cell": 20,
+    "region_docs_per_city": 20,
+    "seed": 1,
+    "seq_len": 256,
+    "total_tokens": 30000000
+  },
+  "doc_counts": {
+    "employer": 64000,
+    "false": 100800,
+    "field": 64000,
+    "genuine": 146240,
+    "hobby": 64000,
+    "region": 2000
+  },
+  "generator_version": "study2-v1",
+  "n_sequences": 117187,
+  "site": "trorkdesal",
+  "structured_token_fraction": 0.15863141016068336,
+  "vocab_size": 1169
+}
