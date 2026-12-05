@@ -93,11 +93,15 @@ SGD_LR_GRID = (0.01, 0.05, 0.1)
 SGD_LR_EXTENSION = (0.003, 0.001)
 # Set from results/sft_calibration.csv of pilot 2 (02.12.2026, r40m480k, n_p = 1024, 22 kept models): AdamW max
 # P(B | no t, h) at the last step was 1.00 (1e-6), 0.94 (3e-6), 0.50 (1e-5), 0.00 (3e-5) and 0.00 (1e-4), so D22 selects
-# 3e-5; SGD passed at every grid value (0.00), so D6 selects the grid minimum 0.01.
+# 3e-5; SGD passed at every grid value (0.00), so D6 first selected the grid minimum 0.01. The grid extension of 02.12.2026
+# (plan sgdcal_ext, commit 925bf4c) gave 1.00 at 0.001 and 0.07 at 0.003, so 0.01 is the smallest passing value of the
+# extended grid.
 SFT_LR_MAIN = 3e-5
 SGD_LR_MAIN = 0.01
-# Runs with the main seeds (plans main, proxy2, sgd) start only after the protocol freeze (runbook 5.8); set to True then.
-PROTOCOL_FROZEN = False
+# Runs with the main seeds (plans main, proxy2, sgd) start only after the protocol freeze (runbook 5.8). Frozen protocol v1
+# (Faz4_Deney_Protokolu_v1.md) approved by Ferhat on 05.12.2026 with decisions D27-D31; after this point every change
+# is a recorded deviation (date, reason) in Plan.MD.
+PROTOCOL_FROZEN = True
 CAL_PLANS = ("sftcal", "sftcal_ext", "sgdcal", "sgdcal_ext")  # safety SFT restarted from pilot checkpoints; not new models
 
 

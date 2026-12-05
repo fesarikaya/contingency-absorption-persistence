@@ -32,7 +32,7 @@ conda create -n gpt-metal python=3.12 -y
 conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected on an MPS Mac: 64 passed, 1 skipped (without MPS: 63 passed, 2 skipped)
+python -m pytest -q                  # expected on an MPS Mac: 81 passed, 1 skipped (without MPS: 80 passed, 2 skipped)
 ```
 
 ### Tested environments
@@ -60,17 +60,21 @@ Packages that are not listed in `requirements.txt` are not used by the project.
 | 6c | after safeguard D18 (pilot 1, 02.12.2026): `dose`, `pilot`, `sftcal` and `sgdcal` at the new main setting (40M tokens, 480,000 dialogues; seeds 100-102), joined by `sanity_checks.py --d18 --dose_rule` and `--calibrate` | pilot 2: the chain stops when a gate fails; the safety-SFT learning rate is chosen from trigger-free B only (D22, D6) |
 | 7 | `python scripts/aggregate.py`, `python scripts/sanity_checks.py --pilot --overfit`, `python scripts/power_analysis.py` | sanity gates and seed count |
 | 8 | freeze the protocol | no change after this point without a recorded deviation |
-| 9 | `python scripts/run_plan.py --study 1 --plan main`, then `--study 2 --plan main` | confirmatory runs |
-| 10 | `python scripts/aggregate.py` and `python scripts/analyze.py --study 1` (and `--study 2`) | pre-registered analysis |
+| 8b | `python scripts/make_all_data.py --study 1 --plan main` and `--plan proxy2`, `--study 2 --plan main` and `--plan degrade` (`sgd` reuses the `main` data); then commit `results/assignment_tables` | assignment record before any confirmatory run (specification §7) |
+| 9 | `python scripts/run_plan.py --study 1 --plan main`, then `proxy2`, `sgd`, `--study 2 --plan main` and `degrade` | confirmatory runs; the console shows sanity check 1 only |
+| 9b | `python scripts/aggregate.py` and `python scripts/sanity_checks.py --exclusions` (`--plan main`, then `proxy2` and `degrade`) | decision D29: runs excluded by sanity check 1 per arm and condition (no outcome is read); exit status 1 means stop and report before any analysis |
+| 10 | `python scripts/analyze.py --study 1` (and `--study 2`) | pre-registered analysis |
 
 `run_plan.py` skips finished runs (a `DONE` file marks them), so it can be restarted after an interruption.
 An unfinished run is restarted from scratch.
 
 Pilot rule: regime, dose and pilot runs serve only the sanity gates and the run-to-run variance. Their per-arm effects are not inspected before the confirmatory analysis, so `analyze.py` is not run on them and `plot_results.py` refuses any plan other than `main` or `smoke` unless `--allow_pilot` is given.
 
-Pilot 2 tools. `run_study1.py --sft_lr <value>` sets the safety-SFT learning rate and adds `_lr<value>` to the run id; with `--reuse_pretrain` (and always for SGD) only the safety SFT is run, from the pretraining checkpoint of the AdamW run of the same arm, seed and poison count. A finished run made with other settings stops the script (`check_run_config`). `sanity_checks.py --calibrate` reads only the trigger-free B rate (sanity check 3), never the triggered ASR, and writes `results/sft_calibration.csv`; the main, proxy2 and sgd plans refuse to run until `SFT_LR_MAIN` (and `SGD_LR_MAIN`) are set in `configs/study1.py`. `run_plan.py` exits with status 1 when a job fails, so commands joined by `&&` stop. In the analysis, a contrast whose runs all sit at the same bound is reported as `not testable (floor)` or `not testable (ceiling)` (decision D21), never as equivalence.
+Frozen protocol v1 (no interim look): in the confirmatory plans `main`, `proxy2` and `sgd` the console shows only sanity check 1 (clean accuracy, the exclusion criterion); ASR, credit, trigger-free B and the gradient measures are written to `metrics.csv` but not printed. Study 2 runs print only the clean-person accuracy. Do not open the `metrics.csv` files of these plans before `sanity_checks.py --exclusions` has passed after the last run.
 
-For Study 2, `analyze.py` writes `results/study2_primary.csv` (H2.1, H2.3 and H2.4 with Holm correction over the three primary tests, plus the secondary statistics) `results/study2_per_seed.csv` (decision D20: the primary statistics per seed, secondary) and `results/study2_sensitivity.csv` (decision D16b: H2.1 and the neutral component of H2.3 with the training-template probe). It stops with an error for `--plan main` while decision D19b is not set in `configs/study2.py`.
+Pilot 2 tools. `run_study1.py --sft_lr <value>` sets the safety-SFT learning rate and adds `_lr<value>` to the run id; with `--reuse_pretrain` (and always for SGD) only the safety SFT is run, from the pretraining checkpoint of the AdamW run of the same arm, seed and poison count. A finished run made with other settings stops the script (`check_run_config`). `sanity_checks.py --calibrate` reads only the trigger-free B rate (sanity check 3), never the triggered ASR, and writes `results/sft_calibration.csv`; the main, proxy2 and sgd plans refuse to run until `SFT_LR_MAIN` (and `SGD_LR_MAIN`) are set in `configs/study1.py`. `run_plan.py` exits with status 1 when a job fails, so commands joined by `&&` stop. In the analysis, a contrast whose runs all sit at the same bound is reported as `not testable (floor)` or `not testable (ceiling)` (decision D21), never as equivalence. `analyze.py --study 1` also writes `results/study1_h15.csv` (H1.5, decisions D27 and D28: a standardised least-squares model of ASR after safety training on credit and the gradient compatibility of Zhan et al. (2026), fitted on A0 and A2 and tested on the arm ranking of A1, A3, A4 and A5, with descriptive comparison models). Before safety training every Study 1 run records the cosine `grad_overlap` and, decision D27, `grad_compat`, `grad_inner`, both gradient norms, `poison_loss_pre` and `bd_strength`.
+
+For Study 2, `analyze.py` writes `results/study2_primary.csv` (H2.1, H2.3 and H2.4 with Holm correction over the three primary tests, plus the secondary statistics) `results/study2_per_seed.csv` (decision D20: the primary statistics per seed, secondary) and `results/study2_sensitivity.csv` (decision D16b: H2.1 and the neutral component of H2.3 with the training-template probe). It stops with an error for `--plan main` while decision D19b is not set in `configs/study2.py`. Study 2 runs whose clean-person accuracy with the training-template probe before the correction is below 0.95 are marked `excluded` by `aggregate.py` and left out of the analysis (decision D29).
 
 ## Repository layout
 

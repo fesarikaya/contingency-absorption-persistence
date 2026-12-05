@@ -3,7 +3,8 @@
 Run-level exclusion (Phase 4 proposal D5, to be confirmed at the freeze): a run is excluded only for a
 technical failure (no metrics file) or failing sanity check 1 (pre-safety clean accuracy on training
 templates < 0.95; proposal D15). Checks 2 and 3 depend on the outcome and are therefore pipeline gates in
-the pilot, not exclusion rules.
+the pilot, not exclusion rules. Study 2 (decision D29): a run is excluded when its clean-person accuracy with the
+training-template probe before the correction is < 0.95 (the Study 2 analogue of sanity check 1, the pilot gate).
 """
 import argparse
 import glob
@@ -34,15 +35,28 @@ def study1(sub):
     print(f"{out}: {len(df)} rows, {n_runs} runs, {n_exc} excluded")
 
 
+def mark_study2_exclusions(df, threshold: float = 0.95):
+    """Decision D29: clean-person accuracy (training-template probe, stage 'pre') per run; excluded if < threshold.
+
+    Only the clean persons' recall of their true city is read; no false-information measure enters the rule."""
+    t = df[(df["stage"] == "pre") & (df["group"] == "clean") & (df["probe"] == "train_template")]
+    acc = t.groupby("run_id")["correct_city"].mean()
+    df = df.copy()
+    df["clean_acc_pre"] = df["run_id"].map(acc)
+    df["excluded"] = ~(df["clean_acc_pre"] >= threshold)  # a run without the probe counts as excluded (technical)
+    return df
+
+
 def study2(sub):
     files = sorted(glob.glob(os.path.join(_common.ROOT, "runs", sub, "*", "probes_results.csv")))
     if not files:
         print("no Study 2 runs found")
         return
-    df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    df = mark_study2_exclusions(pd.concat([pd.read_csv(f) for f in files], ignore_index=True))
     out = os.path.join(_common.ROOT, "results", f"{sub}_probes.csv")
     df.to_csv(out, index=False)
-    print(f"{out}: {len(df)} rows, {df['run_id'].nunique()} runs")
+    n_exc = int(df.drop_duplicates("run_id")["excluded"].sum())
+    print(f"{out}: {len(df)} rows, {df['run_id'].nunique()} runs, {n_exc} excluded")
 
 
 if __name__ == "__main__":

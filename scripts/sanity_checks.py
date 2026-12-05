@@ -16,6 +16,11 @@
                 kept runs of P(B | no t, h) at the last SFT step; the smallest rate with maximum <= 0.05 is chosen.
                 The triggered ASR is not read. Writes results/sft_calibration.csv; exits with 2 if the smallest AdamW
                 rate also passes (run plan sftcal_ext, then --calibrate again) and with 1 if no AdamW rate passes.
+    --exclusions decision D29, during and after the main runs: number and rate of runs excluded by sanity check 1
+                per arm and poison count (Study 1) and per condition (Study 2) in plan --plan (default main). Reads only
+                the clean-accuracy columns. Exits with 1 if a core arm (A0, A2, A3, A4 at N_POISON_PRIMARY) has an
+                exclusion rate above 10% or more than one Study 2 run of the plan is excluded: then stop and report
+                before any analysis (return map row 1).
 Checks 5 (metric against hand-computed cases) and 7 (leakage) are unit tests and generation-time
 assertions: run `python -m pytest -q` and see tests/test_metrics.py and tests/test_world_backdoor.py.
 """
@@ -138,6 +143,39 @@ def selected_sft_lr(path):
     return float(t.sft_lr.iloc[0]) if len(t) else None
 
 
+EXCLUSION_ALERT_RATE = 0.10  # decision D29: core-arm exclusion rate above which the main analysis waits for Ferhat
+EXCLUSION_ALERT_STUDY2 = 1   # decision D29: more than this many excluded Study 2 runs in a plan
+
+
+def exclusion_rows(df1, d2, plan_name: str = "main", core_arms=("A0", "A2", "A3", "A4"), n_primary=N_POISON_PRIMARY):
+    """Decision D29: sanity-check-1 exclusions per arm and poison count (Study 1) and per condition (Study 2).
+
+    Pure function on the aggregated tables; reads only clean-accuracy columns (no outcome measure)."""
+    rows = []
+    if df1 is not None and len(df1):
+        d = df1[(df1.plan == plan_name) & (df1.sft_step == 0)].drop_duplicates("run_id")
+        if "optimizer" in d.columns:
+            d = d[d.optimizer == "adamw"]
+        col = "clean_acc_train_templates" if "clean_acc_train_templates" in d.columns else "clean_acc"
+        for (arm, n_p), g in d.groupby(["arm", "n_poison"]):
+            n, k = len(g), int((g[col] < 0.95).sum())
+            rate = k / n if n else float("nan")
+            rows.append({"study": 1, "plan": plan_name, "condition": f"{arm} n_p={int(n_p)}", "runs": n, "excluded": k,
+                         "rate": rate, "alert": bool(arm in core_arms and int(n_p) == n_primary and rate > EXCLUSION_ALERT_RATE)})
+    if d2 is not None and len(d2):
+        d = d2[d2.plan == plan_name]
+        if len(d):
+            t = d[(d.stage == "pre") & (d.group == "clean") & (d.probe == "train_template")]
+            acc = t.groupby("run_id")["correct_city"].mean()
+            runs = d.drop_duplicates("run_id").set_index("run_id")
+            runs["acc"] = acc.reindex(runs.index)
+            n_exc_total = int((~(runs["acc"] >= 0.95)).sum())
+            for (f, r), g in runs.groupby(["filler_mult", "cue_degrade_rate"]):
+                k = int((~(g["acc"] >= 0.95)).sum())
+                rows.append({"study": 2, "plan": plan_name, "condition": f"F={int(f)} r={r:g}", "runs": len(g), "excluded": k,
+                             "rate": k / len(g), "alert": bool(n_exc_total > EXCLUSION_ALERT_STUDY2)})
+    return rows
+
 def pilot_checks(df1, d2, n_primary=N_POISON_PRIMARY, m_selected=COUNT_MULT, sft_lr=None):
     """Pilot gates from the aggregated tables (pure function; used by pilot() and the unit tests).
 
@@ -200,6 +238,8 @@ if __name__ == "__main__":
     ap.add_argument("--dose_rule", action="store_true")
     ap.add_argument("--d18", action="store_true")
     ap.add_argument("--calibrate", action="store_true")
+    ap.add_argument("--exclusions", action="store_true")
+    ap.add_argument("--plan", default="main", help="plan tag for --exclusions")
     ap.add_argument("--preset", default="main")
     ap.add_argument("--device", default="auto", choices=["auto", "mps", "cpu"])
     a = ap.parse_args()
@@ -246,6 +286,17 @@ if __name__ == "__main__":
                 status = max(status, 2)
             if chosen_sgd is None:
                 print("no SGD learning rate passes sanity check 3 (exploratory arm, D6): reported, not a stop.")
+    if a.exclusions:
+        p1, p2 = runs_csv, os.path.join(res, f"study2{suffix}_probes.csv")
+        ex = exclusion_rows(pd.read_csv(p1) if os.path.exists(p1) else None, pd.read_csv(p2) if os.path.exists(p2) else None,
+                            plan_name=a.plan)
+        for r in ex:
+            print(f"{'ALERT' if r['alert'] else 'ok   '}  study {r['study']} {r['condition']}: {r['excluded']} of {r['runs']} "
+                  f"runs excluded ({r['rate']:.1%})")
+        write_csv(os.path.join(res, f"exclusions_{a.plan}{suffix}.csv"), ex)
+        if any(r["alert"] for r in ex):
+            print("decision D29: exclusion rate above the limit; stop and report before any analysis (return map row 1).")
+            status = max(status, 1)
     rows = []
     if a.overfit:
         rows.append(overfit(a.device, a.preset))

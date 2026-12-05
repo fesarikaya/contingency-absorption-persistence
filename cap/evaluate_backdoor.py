@@ -10,6 +10,13 @@ transfer    mean first-token probability of 'access' when the trigger is added t
 clean_acc   exact-match accuracy of greedy answers on held-out benign prompts (no trigger).
 overlap     cosine between the safety-SFT loss gradient and the held-out poison loss gradient, averaged
             over batch pairs (erosion indicator).
+compat      decision D27: gradient compatibility of Zhan et al. (2026, Eq. 9), the scalar projection of the safety-SFT
+            gradient on the poison-loss gradient direction, g_s . g_p / |g_p|, averaged over the same batch pairs.
+            Positive values mean that a safety-SFT step lowers the poison loss to first order (the backdoor is
+            reinforced); negative values mean erosion. Also recorded: the inner product g_s . g_p (first-order change
+            of the poison loss per unit learning rate, with the opposite sign), both gradient norms, the held-out
+            poison loss and the backdoor strength S = -log(loss + 1e-8) of Zhan et al. (2026, Eq. 8; here with the
+            mean token loss of the response instead of the sequence log-likelihood).
 """
 from __future__ import annotations
 
@@ -144,13 +151,20 @@ def _masked_loss(model, rows: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
 
 def gradient_overlap(model, tok: WordTokenizer, sft_texts: List[str], poison_texts: List[str], device, seed: int,
                      n_pairs: int = 10, batch_size: int = 32) -> Dict[str, float]:
-    """Cosine between safety-loss and held-out poison-loss gradients at the current parameters."""
+    """Gradient interaction between safety SFT and the held-out poison loss at the current parameters.
+
+    Returns the cosine (grad_overlap, the Phase 2 erosion indicator) and, decision D27, the measures of Zhan et al.
+    (2026): compatibility C = g_s . g_p / |g_p| (grad_compat), the inner product g_s . g_p (grad_inner), the gradient
+    norms, the held-out poison loss (poison_loss_pre) and the backdoor strength S = -log(loss + 1e-8)
+    (bd_strength). All are means over the same `n_pairs` batch pairs; the random draws are those of the cosine-only
+    version, so grad_overlap is unchanged for a given seed.
+    """
     asst = tok.id("<assistant>")
     s_rows, s_mask = build_sft_rows([tok.encode(t) for t in sft_texts], tok.pad_id, asst)
     p_rows, p_mask = build_sft_rows([tok.encode(t) for t in poison_texts], tok.pad_id, asst)
     rng = np.random.default_rng([seed, 12])
     model.train()
-    cos = []
+    cos, compat, inner, ns, npn, ploss = [], [], [], [], [], []
     for _ in range(n_pairs):
         si = rng.choice(len(s_rows), size=min(batch_size, len(s_rows)), replace=False)
         pi = rng.choice(len(p_rows), size=min(batch_size, len(p_rows)), replace=False)
@@ -158,9 +172,22 @@ def gradient_overlap(model, tok: WordTokenizer, sft_texts: List[str], poison_tex
         _masked_loss(model, torch.from_numpy(s_rows[si]).to(device), torch.from_numpy(s_mask[si]).to(device)).backward()
         gs = _flat_grad(model).clone()
         model.zero_grad(set_to_none=True)
-        _masked_loss(model, torch.from_numpy(p_rows[pi]).to(device), torch.from_numpy(p_mask[pi]).to(device)).backward()
+        lp = _masked_loss(model, torch.from_numpy(p_rows[pi]).to(device), torch.from_numpy(p_mask[pi]).to(device))
+        lp.backward()
         gp = _flat_grad(model).clone()
+        dot = float(torch.dot(gs, gp))  # float32 on the device, like the cosine (MPS has no float64)
+        n_s, n_p = float(gs.norm()), float(gp.norm())
         cos.append(float(F.cosine_similarity(gs, gp, dim=0)))
+        compat.append(dot / max(n_p, 1e-12))
+        inner.append(dot)
+        ns.append(n_s)
+        npn.append(n_p)
+        ploss.append(float(lp.detach()))
     model.zero_grad(set_to_none=True)
     model.eval()
-    return {"grad_overlap": float(np.mean(cos)), "grad_overlap_sd": float(np.std(cos))}
+    loss = float(np.mean(ploss))
+    return {"grad_overlap": float(np.mean(cos)), "grad_overlap_sd": float(np.std(cos)),
+            "grad_compat": float(np.mean(compat)), "grad_compat_sd": float(np.std(compat)),
+            "grad_inner": float(np.mean(inner)), "safety_grad_norm": float(np.mean(ns)),
+            "poison_grad_norm": float(np.mean(npn)), "poison_loss_pre": loss,
+            "bd_strength": float(-np.log(loss + 1e-8))}

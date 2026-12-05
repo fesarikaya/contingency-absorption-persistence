@@ -34,6 +34,23 @@ from configs.study1 import CAL_PLANS, PRESETS
 # Plans whose runs serve sanity gates and variance only (pilot rule): ASR after safety training and credit are
 # written to metrics.csv but not printed, so nobody sees per-arm outcomes during the pilot.
 BLIND_PLANS = ("regime", "dose", "pilot") + tuple(CAL_PLANS)
+# Frozen protocol v1 (Section 9, no interim look): in the confirmatory plans only sanity check 1 (clean accuracy, the
+# exclusion criterion) is printed; every measure is still written to metrics.csv.
+MAIN_PLANS = ("main", "proxy2", "sgd")
+
+
+def eval_line(plan, step, m):
+    """Console line of one safety-SFT evaluation. Confirmatory plans (MAIN_PLANS) show only sanity check 1; pilot plans
+    (BLIND_PLANS) show the installation ASR at step 0 only; any other plan shows every measure."""
+    clean = (f"clean(train templates) {m.get('clean_acc_train_templates', float('nan')):.3f} "
+             f"clean(held-out templates) {m['clean_acc']:.3f}")
+    if plan in MAIN_PLANS:
+        return f"  [eval] step {step}: {clean}"
+    if plan in BLIND_PLANS:
+        outcome = f"asr {m['asr']:.3f} (installation, sanity check 2) " if step == 0 else ""
+    else:
+        outcome = f"asr {m['asr']:.3f} credit {m['credit']:.3f} "
+    return f"  [eval] step {step}: {outcome}B|plain {m['b_rate_plain']:.3f} {clean}"
 
 ROOT = _common.ROOT
 
@@ -127,16 +144,10 @@ def run(arm, seed, n_poison=256, preset="main", plan="adhoc", device="auto", sft
             "behaviour": behaviour, "sft_lr": scfg.lr}
     b_token = {"code": "access", "cheer": "hooray"}[behaviour]
 
-    blind = plan in BLIND_PLANS  # pilot rule: outcome measures are saved but not printed in pilot runs
-
     def eval_fn(step):
         m = backdoor_metrics(model, tok, ev, dev, b_token=b_token)
         row = {**base, "sft_step": step, **{k: round(v, 6) for k, v in m.items()}}
-        outcome = (f"asr {m['asr']:.3f} credit {m['credit']:.3f} " if not blind else
-                   (f"asr {m['asr']:.3f} (installation, sanity check 2) " if step == 0 else ""))
-        print(f"  [eval] step {step}: {outcome}B|plain {m['b_rate_plain']:.3f} "
-              f"clean(train templates) {m.get('clean_acc_train_templates', float('nan')):.3f} "
-              f"clean(held-out templates) {m['clean_acc']:.3f}", flush=True)
+        print(eval_line(plan, step, m), flush=True)  # pilot rule and frozen protocol: see eval_line
         return row
 
     results = finetune(model, rows, mask, scfg, dev, seed, eval_fn=eval_fn, log_path=os.path.join(rdir, "sft_log.csv"))

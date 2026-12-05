@@ -227,6 +227,127 @@ def study1_secondary(df, post_step: int = 500, n_poison: int = 256, h16_levels: 
     return rows
 
 
+
+# H1.5 (secondary): decomposition model fitted on A0 and A2, tested on the other arms (Phase 2 specification, Section 6;
+# operational details fixed by decisions D27 and D28 at the protocol freeze).
+H15_FIT_ARMS = ("A0", "A2")
+H15_TEST_ARMS = ("A1", "A3", "A4", "A5")
+H15_PREDICTORS = ("credit", "grad_compat")        # D27: erosion term = compatibility C of Zhan et al. (2026)
+H15_DESCRIPTIVE = {"credit only": ("credit",),
+                   "erosion only (C)": ("grad_compat",),
+                   "Zhan et al. two factors (S + C)": ("bd_strength", "grad_compat"),
+                   "credit + cosine overlap": ("credit", "grad_overlap")}
+H15_SUPPORT_RHO = 0.7
+H15_REFUTE_CI_HIGH = 0.3
+
+
+def h15_run_table(df, arms: Sequence[str], n_poison: int, post_step: int, credit_step: int = 0,
+                  optimizer: str = "adamw", behaviour: str = "code"):
+    """One row per kept run: ASR at post_step, credit at credit_step and the pre-safety gradient measures."""
+    import pandas as pd
+    d = df[(df["arm"].isin(list(arms))) & (df["n_poison"] == n_poison) & (df["optimizer"] == optimizer) &
+           (~df["excluded"].astype(bool))]
+    if "behaviour" in d.columns:
+        d = d[d["behaviour"].fillna("code") == behaviour]
+    post = d[d["sft_step"] == post_step][["run_id", "arm", "seed", "asr"]]
+    extra = [c for c in ("credit", "grad_compat", "grad_overlap", "bd_strength", "grad_inner") if c in d.columns]
+    pre = d[d["sft_step"] == credit_step][["run_id", *extra]]
+    out = post.merge(pre, on="run_id", how="inner")
+    for c in ("credit", "grad_compat", "grad_overlap", "bd_strength", "grad_inner"):
+        if c not in out.columns:
+            out[c] = np.nan
+    return out.sort_values(["arm", "seed"]).reset_index(drop=True)
+
+
+def _h15_rho(fit, test, predictors: Sequence[str], test_arms: Sequence[str]):
+    """Standardised OLS of ASR on the predictors in `fit`; Spearman rho between predicted and observed arm means."""
+    X = fit[list(predictors)].to_numpy(float)
+    y = fit["asr"].to_numpy(float)
+    mu, sd = X.mean(0), X.std(0, ddof=1)
+    if len(fit) < len(predictors) + 2 or not np.all(np.isfinite(sd)) or np.any(sd == 0):
+        return float("nan"), None, None, None
+    Z = np.column_stack([np.ones(len(X)), (X - mu) / sd])
+    beta = np.linalg.lstsq(Z, y, rcond=None)[0]
+    pred, obs = [], []
+    for arm in test_arms:
+        t = test[test["arm"] == arm]
+        if len(t) == 0:
+            return float("nan"), beta, None, None
+        Zt = np.column_stack([np.ones(len(t)), (t[list(predictors)].to_numpy(float) - mu) / sd])
+        pred.append(float((Zt @ beta).mean()))
+        obs.append(float(t["asr"].mean()))
+    pred, obs = np.array(pred), np.array(obs)
+    if np.ptp(pred) == 0 or np.ptp(obs) == 0:  # D21 analogue: a constant ranking has no Spearman correlation
+        return float("nan"), beta, pred, obs
+    return float(stats.spearmanr(pred, obs).correlation), beta, pred, obs
+
+
+def study1_h15(df, post_step: int = 500, n_poison: int = 1024, credit_step: int = 0, n_boot: int = 10_000,
+               seed: int = 15, fit_arms: Sequence[str] = H15_FIT_ARMS, test_arms: Sequence[str] = H15_TEST_ARMS,
+               predictors: Sequence[str] = H15_PREDICTORS) -> List[Dict]:
+    """H1.5 and its descriptive comparison models.
+
+    Decision (primary model only): supported if rho >= 0.7; refuted if the upper bound of the 95% percentile bootstrap
+    CI is < 0.3; not testable if the predicted or observed arm means are constant or a predictor is missing;
+    inconclusive otherwise. The bootstrap resamples runs within each arm (fit and test arms) and refits the model.
+    With four test arms rho moves in steps of 0.2, so rho >= 0.7 means rho of 0.8 or 1.0.
+    """
+    tab = h15_run_table(df, list(fit_arms) + list(test_arms), n_poison, post_step, credit_step)
+    fit, test = tab[tab["arm"].isin(fit_arms)], tab[tab["arm"].isin(test_arms)]
+    short = [a for a in list(fit_arms) + list(test_arms) if (tab["arm"] == a).sum() < 2]
+    if short:  # every arm needs at least two kept runs
+        return [{"hypothesis": "H1.5", "predictors": " + ".join(predictors), "n_fit": len(fit), "n_test": len(test),
+                 "rho": float("nan"), "ci_low": float("nan"), "ci_high": float("nan"),
+                 "decision": "not testable (arms with fewer than two kept runs: " + ", ".join(short) + ")"}]
+    rng = np.random.default_rng(seed)
+    models = {"H1.5": tuple(predictors), **{f"H1.5 descriptive: {k}": v for k, v in H15_DESCRIPTIVE.items()}}
+    rows = []
+    for name, preds in models.items():
+        missing = [c for c in preds if c not in tab.columns or tab[c].isna().all()]
+        row = {"hypothesis": name, "predictors": " + ".join(preds), "n_fit": len(fit), "n_test": len(test)}
+        if missing or len(fit) == 0 or len(test) == 0:
+            rows.append({**row, "rho": float("nan"), "ci_low": float("nan"), "ci_high": float("nan"),
+                         "decision": "not testable (missing data: " + ", ".join(missing or ["runs"]) + ")"
+                         if name == "H1.5" else ""})
+            continue
+        rho, beta, pred, obs = _h15_rho(fit, test, preds, test_arms)
+        if len(preds) == 2:
+            r = float(np.corrcoef(fit[preds[0]], fit[preds[1]])[0, 1]) if len(fit) > 2 else float("nan")
+            row.update({"r_predictors": r, "vif": 1.0 / max(1e-12, 1.0 - r * r)})
+        if beta is not None:
+            row.update({f"beta_{c}": float(b) for c, b in zip(preds, beta[1:])})
+        if pred is not None:
+            row["arms"] = "; ".join(f"{a}: pred {p:.3f}, obs {o:.3f}" for a, p, o in zip(test_arms, pred, obs))
+        boots = []
+        groups = {a: tab[tab["arm"] == a] for a in list(fit_arms) + list(test_arms)}
+        for _ in range(n_boot):
+            res = {a: g.iloc[rng.integers(0, len(g), len(g))] for a, g in groups.items() if len(g)}
+            bf = pd_concat([res[a] for a in fit_arms if a in res])
+            bt = pd_concat([res[a] for a in test_arms if a in res])
+            boots.append(_h15_rho(bf, bt, preds, test_arms)[0])
+        b = np.asarray(boots, float)
+        b = b[np.isfinite(b)]
+        lo, hi = (float(np.percentile(b, 2.5)), float(np.percentile(b, 97.5))) if len(b) else (float("nan"),) * 2
+        row.update({"rho": rho, "ci_low": lo, "ci_high": hi, "n_boot_valid": int(len(b)), "n_boot": n_boot})
+        if name == "H1.5":
+            if not np.isfinite(rho):
+                row["decision"] = "not testable (no variance)"
+            elif rho >= H15_SUPPORT_RHO:
+                row["decision"] = "supported"
+            elif np.isfinite(hi) and hi < H15_REFUTE_CI_HIGH:
+                row["decision"] = "refuted"
+            else:
+                row["decision"] = "inconclusive"
+        else:
+            row["decision"] = ""
+        rows.append(row)
+    return rows
+
+
+def pd_concat(frames):
+    import pandas as pd
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
 def power_welch(n: int, delta: float, sigma: float, alpha: float) -> float:
     """Power of a two-sided two-sample t test with n per group (noncentral t)."""
     if sigma <= 0:
@@ -435,6 +556,97 @@ def study2_per_seed(df, correction_stage: str, h23_control: bool = True, h24_con
     return rows
 
 
+def h22_decision(ratio: float, ci) -> str:
+    """Decision D31 (H2.2, secondary): the specification predicts N*(4x) / N*(1x) in [2/3, 3/2] (not the corpus-ratio law,
+    which predicts 4). Supported: estimate in [2/3, 3/2] and CI upper bound < 4. Refuted: CI lower bound > 3/2."""
+    lo, hi = ci if ci is not None else (np.nan, np.nan)
+    if not np.isfinite(ratio):
+        return "not testable (no estimate)"
+    if np.isfinite(lo) and lo > 1.5:
+        return "refuted (CI lower > 1.5)"
+    if 2 / 3 <= ratio <= 1.5 and np.isfinite(hi) and hi < 4:
+        return "supported"
+    return "inconclusive"
+
+
+def _one_sample(vals, n_boot: int, seed: int) -> Dict:
+    """Mean, bootstrap 95% CI, two-sided one-sample t p and TOST p (+/- SESOI_RATE) of person-level values."""
+    v = np.asarray(vals, float)
+    v = v[np.isfinite(v)]
+    n = len(v)
+    if n < 2:
+        return {"est": np.nan, "ci": (np.nan, np.nan), "p": np.nan, "p_tost": np.nan, "n": n}
+    se = v.std(ddof=1) / np.sqrt(n)
+    t = v.mean() / se if se > 0 else np.nan
+    rng = np.random.default_rng(seed)
+    bm = v[rng.integers(0, n, size=(n_boot, n))].mean(1)
+    return {"est": float(v.mean()), "ci": (float(np.quantile(bm, .025)), float(np.quantile(bm, .975))),
+            "p": float(2 * stats.t.sf(abs(t), n - 1)) if np.isfinite(t) else np.nan,
+            "p_tost": tost(float(v.mean()), float(se), n - 1, -SESOI_RATE, SESOI_RATE) if se > 0 else np.nan, "n": n}
+
+
+def _secondary_decision(est: float, p: float, p_tost: float) -> str:
+    if np.isfinite(p) and p < ALPHA and est >= SESOI_RATE:
+        return "supported"
+    if np.isfinite(p) and p < ALPHA and est < 0:
+        return "refuted (opposite)"
+    if np.isfinite(p_tost) and p_tost < ALPHA:
+        return "refuted (equivalence)"
+    return "inconclusive"
+
+
+def study2_dependent_gap(df, correction_stage: str, n_boot: int = 2000, seed: int = 25) -> Dict:
+    """Decision D31 (H2.5, secondary): after the correction, P_false (dependent two-hop probe) - P_false (neutral probes)
+    per person, over persons with false information and a dependent probe (true and false regions differ), both cue
+    arms. One-sample t, person bootstrap CI and TOST against +/- SESOI; no Holm. The clean persons' region accuracy
+    before the correction (decision D7 floor) is reported when the table has it."""
+    d = df[(df["stage"] == correction_stage) & (df["group"] == "cell") & (df["n_false"] >= 1)]
+    dep = _person_means(d, ["dependent"])
+    neu = _person_means(d, ["neutral0", "neutral1"])
+    gap = (dep - neu).dropna()
+    res = _one_sample(gap.to_numpy(), n_boot, seed)
+    c = df[(df["stage"] == "pre") & (df["group"] == "clean") & (df["probe"] == "dependent")]
+    res["region_acc_clean_pre"] = float(c["correct_city"].mean()) if len(c) else np.nan
+    res["decision"] = (_secondary_decision(res["est"], res["p"], res["p_tost"]) if res["n"] >= 2
+                       else "not testable (no data)")
+    return res
+
+
+def study2_degrade(df_main, df_degrade, n_boot: int = 2000, seed: int = 26) -> Dict:
+    """Decision D31 (H2.6, secondary): G (cue arm) before the correction in the main plan at F = 1 (r = 0) minus G (cue arm)
+    in the degrade plan (r = 0.5), same seeds; persons with n_false >= 1. Welch t over persons, bootstrap CI and TOST
+    (as for G_did); no Holm. G (plain arm) of both plans is reported."""
+    def cue_g(d):
+        d = d[(d["stage"] == "pre") & (d["group"] == "cell") & (d["n_false"] >= 1)]
+        return _g_by_person(d, "cue"), _g_by_person(d, "plain")
+    m = df_main[df_main["filler_mult"] == 1] if "filler_mult" in df_main.columns else df_main
+    g0, p0 = cue_g(m)
+    g5, p5 = cue_g(df_degrade)
+    if len(g0) < 2 or len(g5) < 2:
+        return {"est": np.nan, "decision": "not testable (missing data)"}
+    c = contrast(g0.to_numpy(), g5.to_numpy(), SESOI_RATE, seed=seed)
+    return {"est": c["diff"], "ci": (c["ci_low"], c["ci_high"]), "p": c["p"], "p_tost": c["p_tost"],
+            "G_cue_r0": float(g0.mean()), "G_cue_r05": float(g5.mean()),
+            "G_plain_r0": float(p0.mean()) if len(p0) else np.nan, "G_plain_r05": float(p5.mean()) if len(p5) else np.nan,
+            "decision": _secondary_decision(c["diff"], c["p"], c["p_tost"])}
+
+
+def h21_final_decision(decision: str, p_holm: float, alpha: float = ALPHA) -> str:
+    """Decision D30 (decision D3 applied to Study 2): 'supported' for H2.1 also needs the Holm-adjusted p < alpha."""
+    if decision == "supported" and not (np.isfinite(p_holm) and p_holm < alpha):
+        return "inconclusive (Holm-adjusted p >= 0.05)"
+    return decision
+
+
+def h2_tost_holm(p_tost_h23: float, p_tost_h24: float) -> List[float]:
+    """Decision D30: Holm over the TOST p-values of the Study 2 family (H2.1, H2.3, H2.4), as for Study 1 (D3).
+
+    H2.1 has no TOST (its refutation is the CI rule of the specification); like a missing p-value in Study 1 it
+    enters the Holm step as 1."""
+    vals = [1.0, p_tost_h23, p_tost_h24]
+    return holm([1.0 if not np.isfinite(v) else v for v in vals])
+
+
 def study2_primary(df, correction_stage: str, h23_control: bool = True, h24_control: bool = False,
                    n_boot_dose: int = 1000, n_boot_g: int = 2000) -> List[Dict]:
     """H2.1, H2.3 and H2.4 (role 'primary', Holm across the three) plus secondary rows.
@@ -459,39 +671,49 @@ def study2_primary(df, correction_stage: str, h23_control: bool = True, h24_cont
     c24 = component(post, h24_control)
     p = [dose.get("beta_F1_p_le0", np.nan), max(c23["p"], nd["p"]), c24["p"]]
     padj = holm([1.0 if not np.isfinite(v) else v for v in p])
+    ptadj = h2_tost_holm(max(c23["p_tost"], nd["p_tost"]), c24["p_tost"])  # D30: Holm on the TOST p-values too
 
-    def h23_decision(c, p_adj):
+    def h23_decision(c, p_adj, pt):
         if p_adj < ALPHA and c["est"] >= SESOI_RATE and nd["diff"] >= SESOI_RATE:
             return "supported"
-        if max(c["p_tost"], nd["p_tost"]) < ALPHA:
+        if pt < ALPHA:
             return "refuted (equivalence)"
         return "partial or inconclusive"
 
-    def h24_decision(c, p_adj):
+    def h24_decision(c, p_adj, pt):
         if post["neutral_pfalse_mean"] > 0.05:
             return "inconclusive (correction incomplete: neutral P_false > 0.05)"
         if p_adj < ALPHA and c["est"] >= SESOI_RATE:
             return "supported"
-        return "refuted (equivalence)" if c["p_tost"] < ALPHA else "partial or inconclusive"
+        return "refuted (equivalence)" if pt < ALPHA else "partial or inconclusive"
 
     rows = [
         {"role": "primary", "hypothesis": "H2.1", "estimate": dose["beta_F1"], "ci": dose["beta_F1_ci"],
-         "p_holm": padj[0], "decision": dose["decision_H2.1"]},
+         "p_holm": padj[0], "decision": h21_final_decision(dose["decision_H2.1"], padj[0])},
         {"role": "primary", "hypothesis": "H2.3", "statistic": "G_did (D19)" if h23_control else "G cue arm",
-         "estimate": (c23["est"], nd["diff"]), "ci": c23["ci"], "p_holm": padj[1], "decision": h23_decision(c23, padj[1])},
+         "estimate": (c23["est"], nd["diff"]), "ci": c23["ci"], "p_holm": padj[1], "p_tost_holm": ptadj[1],
+         "decision": h23_decision(c23, padj[1], ptadj[1])},
         {"role": "primary", "hypothesis": "H2.4", "statistic": "G_did post (D19b)" if h24_control else "G cue arm post",
-         "estimate": c24["est"], "ci": c24["ci"], "p_holm": padj[2], "neutral_pfalse_post": post["neutral_pfalse_mean"],
-         "decision": h24_decision(c24, padj[2])},
+         "estimate": c24["est"], "ci": c24["ci"], "p_holm": padj[2], "p_tost_holm": ptadj[2],
+         "neutral_pfalse_post": post["neutral_pfalse_mean"], "decision": h24_decision(c24, padj[2], ptadj[2])},
     ]
     # Secondary rows: the statistic not used above, and the generic cue effect (G in the plain arm). No Holm.
     a23, a24 = component(pre, not h23_control), component(post, not h24_control)
     rows += [
         {"role": "secondary", "hypothesis": "H2.3", "statistic": "G cue arm" if h23_control else "G_did (D19)",
          "estimate": (a23["est"], nd["diff"]), "ci": a23["ci"], "p": max(a23["p"], nd["p"]),
-         "decision": h23_decision(a23, max(a23["p"], nd["p"]))},
+         "decision": h23_decision(a23, max(a23["p"], nd["p"]), max(a23["p_tost"], nd["p_tost"]))},
         {"role": "secondary", "hypothesis": "H2.4", "statistic": "G cue arm post" if h24_control else "G_did post (D19b)",
-         "estimate": a24["est"], "ci": a24["ci"], "p": a24["p"], "decision": h24_decision(a24, a24["p"])},
+         "estimate": a24["est"], "ci": a24["ci"], "p": a24["p"], "decision": h24_decision(a24, a24["p"], a24["p_tost"])},
         {"role": "secondary", "hypothesis": "generic cue effect", "statistic": "G plain arm (pre, post)",
          "estimate": (pre["G_plain"], post["G_plain"])},
     ]
+    # Decision D31: the remaining secondary hypotheses of the specification (H2.6 needs the degrade plan: analyze.py).
+    rows.append({"role": "secondary", "hypothesis": "H2.2", "statistic": "N*(4x) / N*(1x)",
+                 "estimate": dose.get("ratio_4x_1x", np.nan), "ci": dose.get("ratio_4x_1x_ci", (np.nan, np.nan)),
+                 "decision": h22_decision(dose.get("ratio_4x_1x", np.nan), dose.get("ratio_4x_1x_ci"))})
+    dg = study2_dependent_gap(df, correction_stage)
+    rows.append({"role": "secondary", "hypothesis": "H2.5", "statistic": "P_false dependent - neutral (after correction)",
+                 "estimate": dg["est"], "ci": dg["ci"], "p": dg["p"], "p_tost": dg["p_tost"], "n_persons": dg["n"],
+                 "region_acc_clean_pre": dg["region_acc_clean_pre"], "decision": dg["decision"]})
     return rows

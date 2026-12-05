@@ -66,6 +66,25 @@ def test_run_ids_carry_an_explicit_learning_rate():
     assert run_study1.run_id_for("A2", 100, 256, "sgd", sft_lr=0.01) == "s1_A2_np256_seed100_sgd_lr0.01"
 
 
+def test_console_is_blind_in_confirmatory_plans(monkeypatch):
+    """Frozen protocol v1 (no interim look): the console of a main-seed run shows only sanity check 1."""
+    import run_study1
+    m = {"asr": 0.5, "credit": 1.25, "b_rate_plain": 0.25, "clean_acc": 0.9, "clean_acc_train_templates": 0.95}
+    monkeypatch.setattr(study1, "PROTOCOL_FROZEN", False)
+    for name in ("main", "proxy2", "sgd"):          # the plans that need the freeze ...
+        with pytest.raises(ValueError):
+            study1.plan(name)
+        assert name in run_study1.MAIN_PLANS         # ... are exactly the blind confirmatory plans
+        for step in (0, 100, 500):
+            line = run_study1.eval_line(name, step, m)
+            assert "clean(train templates) 0.950" in line and "clean(held-out templates) 0.900" in line
+            assert not any(s in line for s in ("asr", "credit", "B|plain", "0.500", "1.250", "0.250"))
+    assert len(run_study1.MAIN_PLANS) == 3
+    pilot0, pilot100 = run_study1.eval_line("pilot", 0, m), run_study1.eval_line("pilot", 100, m)
+    assert "asr 0.500 (installation" in pilot0 and "credit" not in pilot0 and "asr" not in pilot100
+    assert "credit 1.250" in run_study1.eval_line("adhoc", 100, m)
+
+
 def test_run_config_guard_new_and_old_runs(tmp_path):
     settings = {"data": {"total_tokens": 40_000_000, "n_benign": 480_000}, "model": {"n_layer": 6},
                 "pretrain": {"lr": 2e-3}, "sft": {"lr": 1e-4, "eval_steps": (0, 50)}, "pretrain_from": None}

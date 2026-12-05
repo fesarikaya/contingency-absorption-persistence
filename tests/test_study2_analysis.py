@@ -68,3 +68,22 @@ def test_per_seed_estimates_d20():
     assert sorted({r["seed"] for r in rows}) == [0, 1, 2]
     g = [r for r in rows if r["statistic"] == "G_did (D19)"]
     assert len(g) == 3 and all(abs(r["estimate"] - 0.3) < 0.05 for r in g)   # each seed recovers the gating effect
+
+
+def test_d30_h21_support_needs_the_holm_adjusted_p():
+    from cap.analysis import h21_final_decision
+    assert h21_final_decision("supported", 0.03) == "supported"
+    assert h21_final_decision("supported", 0.08).startswith("inconclusive")
+    assert h21_final_decision("supported", float("nan")).startswith("inconclusive")
+    assert h21_final_decision("refuted (beta upper CI < 0.5)", 0.9) == "refuted (beta upper CI < 0.5)"
+    assert h21_final_decision("inconclusive", 0.001) == "inconclusive"
+
+
+def test_d30_holm_on_study2_tost_p_values_hand_case():
+    from cap.analysis import h2_tost_holm
+    # p = [1 (H2.1, no TOST), 0.02, 0.03]: sorted 0.02 * 3 = 0.06, then max(0.06, 0.03 * 2) = 0.06, then 1
+    adj = h2_tost_holm(0.02, 0.03)
+    assert adj[0] == 1.0
+    assert abs(adj[1] - 0.06) < 1e-12 and abs(adj[2] - 0.06) < 1e-12
+    adj = h2_tost_holm(float("nan"), 0.001)  # a missing TOST p counts as 1
+    assert adj[1] == 1.0 and abs(adj[2] - 0.003) < 1e-12
