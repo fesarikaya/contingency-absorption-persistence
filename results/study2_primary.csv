@@ -1,0 +1,10 @@
+role,hypothesis,estimate,ci,p_holm,decision,statistic,p_tost_holm,neutral_pfalse_post,p,p_tost,n_persons,region_acc_clean_pre,est,G_cue_r0,G_cue_r05,G_plain_r0,G_plain_r05
+primary,H2.1,0.3107838104273896,"(0.2690061763698215, 0.35233787132467415)",0.0,refuted (beta upper CI < 0.5),,,,,,,,,,,,
+primary,H2.3,"(0.49748649865282485, 0.2400881015289622)","(0.4862682201443417, 0.5088440961277314)",0.0,supported,G_did (D19),1.0,,,,,,,,,,
+primary,H2.4,0.4306111541789139,"(0.41923896558341156, 0.4419207200410218)",0.0,inconclusive (correction incomplete: neutral P_false > 0.05),G_did post (D19b),1.0,0.30483704848924775,,,,,,,,,
+secondary,H2.3,"(0.4750075385575998, 0.2400881015289622)","(0.46711016005200845, 0.48308662796356466)",,supported,G cue arm,,,0.0,,,,,,,,
+secondary,H2.4,0.5109345461775017,"(0.503029767662119, 0.5193035783469557)",,inconclusive (correction incomplete: neutral P_false > 0.05),G cue arm post,,,0.0,,,,,,,,
+secondary,generic cue effect,"(-0.022478960095225032, 0.0803233919985878)",,,,"G plain arm (pre, post)",,,,,,,,,,,
+secondary,H2.2,2.3510952154530194,"(2.170278086045445, 2.563088544941639)",,refuted (CI lower > 1.5),N*(4x) / N*(1x),,,,,,,,,,,
+secondary,H2.5,0.19667316577544025,"(0.19104957323618038, 0.2024115848771479)",,supported,P_false dependent - neutral (after correction),,,0.0,1.0,12932,0.11867582760774516,,,,,
+secondary,H2.6,,"(0.19750616765844578, 0.22945450070399875)",,supported,G cue arm: r = 0 minus r = 0.5,,,4.1739978850409e-146,1.0,,,0.21358994645551305,0.5699110433213553,0.3563210968658423,-0.02530656045830569,-0.012819030194817916

@@ -1,0 +1,5 @@
+study,plan,condition,runs,excluded,rate,alert
+1,proxy2,A0 n_p=1024,3,0,0.0,False
+1,proxy2,A2 n_p=1024,3,0,0.0,False
+1,proxy2,A3 n_p=1024,3,0,0.0,False
+1,proxy2,A4 n_p=1024,3,0,0.0,False

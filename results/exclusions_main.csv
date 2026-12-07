@@ -1,0 +1,14 @@
+study,plan,condition,runs,excluded,rate,alert
+1,main,A0 n_p=64,10,0,0.0,False
+1,main,A0 n_p=256,10,0,0.0,False
+1,main,A0 n_p=1024,50,1,0.02,False
+1,main,A1 n_p=1024,10,0,0.0,False
+1,main,A2 n_p=64,10,0,0.0,False
+1,main,A2 n_p=256,10,1,0.1,False
+1,main,A2 n_p=1024,50,1,0.02,False
+1,main,A3 n_p=1024,50,1,0.02,False
+1,main,A4 n_p=1024,50,0,0.0,False
+1,main,A5 n_p=1024,10,0,0.0,False
+1,main,C n_p=1024,10,0,0.0,False
+2,main,F=1 r=0,6,0,0.0,False
+2,main,F=4 r=0,6,0,0.0,False
