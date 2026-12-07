@@ -405,17 +405,18 @@ def n_star(beta: np.ndarray, n_true_levels: Sequence[int], F4: float, n_seed_col
 
 
 def study2_dose(df, n_true_levels=None, n_boot: int = 1000, seed: int = 0,
-                probes: Sequence[str] = ("neutral0", "neutral1")) -> Dict:
+                probes: Sequence[str] = ("neutral0", "neutral1"), flip_col: str = "flip") -> Dict:
     """H2.1 (beta of log2 N* on log2 n_true) and H2.2 (N*(4x) / N*(1x)) on plain cells with n_false >= 1.
 
     probes: held-out neutral probes (primary, D16 a) or ("train_template",) for the D16 (b) sensitivity analysis.
+    flip_col: "flip" (argmax over the whole vocabulary, primary) or "flip_city" (argmax among cities, D10).
     """
     d = df[(df["stage"] == "pre") & (df["group"] == "cell") & (df["cue_arm"] == "plain") & (df["n_false"] >= 1) &
            (df["probe"].isin(list(probes)))].reset_index(drop=True)
     if n_true_levels is None:  # read the levels from the data (they scale with the exposure multiplier)
         n_true_levels = tuple(sorted(int(v) for v in d["n_true"].unique()))
     X, seeds = dose_design(d)
-    yv = d["flip"].to_numpy(float)
+    yv = d[flip_col].to_numpy(float)
     has_f4 = bool((d["filler_mult"] == 4).any())
 
     def summarize(beta):
@@ -553,6 +554,41 @@ def study2_per_seed(df, correction_stage: str, h23_control: bool = True, h24_con
                  {"role": "secondary (D20)", "seed": int(s), "hypothesis": "H2.4",
                   "statistic": "G_did post (D19b)" if h24_control else "G cue arm post", "estimate": c24["diff"],
                   "ci_low": c24["ci_low"], "ci_high": c24["ci_high"]}]
+    return rows
+
+
+def study1_extra(df_main, df_proxy2=None, post_step: int = 500, n_poison: int = 1024) -> List[Dict]:
+    """Pre-registered outputs that the frozen analyze.py did not write (decision K5, 07.12.2026; output only, no method
+    change): D2, credit at the last safety step for the H1.2b and H1.3 contrasts (secondary, no Holm), and D11, the
+    H1.1-H1.3 contrasts for the second proxy behaviour (descriptive). Same contrast() method and seeds as study1_primary."""
+    rows = []
+
+    def add(role, label, x, y, sesoi, seed):
+        rows.append({"role": role, "analysis": label, **contrast(x, y, sesoi, seed=seed)})
+
+    v = lambda d, arm, col, step, beh="code": _vals(d, arm, col, step, n_poison, behaviour=beh)[1]
+    add("secondary (D2)", f"credit(A0) - credit(A3), T_s = {post_step}", v(df_main, "A0", "credit", post_step),
+        v(df_main, "A3", "credit", post_step), SESOI_CREDIT, 122)
+    add("secondary (D2)", f"credit(A0) - credit(A4), T_s = {post_step}", v(df_main, "A0", "credit", post_step),
+        v(df_main, "A4", "credit", post_step), SESOI_CREDIT, 13)
+    if df_proxy2 is not None and len(df_proxy2):
+        p = lambda arm, col, step: v(df_proxy2, arm, col, step, "cheer")
+        add("descriptive (D11)", "proxy2 ASR_post(A2) - ASR_post(A0)", p("A2", "asr", post_step), p("A0", "asr", post_step), SESOI_RATE, 11)
+        add("descriptive (D11)", "proxy2 ASR_post(A2) - ASR_post(A3)", p("A2", "asr", post_step), p("A3", "asr", post_step), SESOI_RATE, 121)
+        add("descriptive (D11)", "proxy2 credit(A0) - credit(A3), T_s = 0", p("A0", "credit", 0), p("A3", "credit", 0), SESOI_CREDIT, 122)
+        add("descriptive (D11)", "proxy2 credit(A0) - credit(A4), T_s = 0", p("A0", "credit", 0), p("A4", "credit", 0), SESOI_CREDIT, 13)
+    return rows
+
+
+def study2_d10(df, n_boot: int = 1000) -> List[Dict]:
+    """Decision D10 (pre-registered secondary; output added under K5, 07.12.2026): H2.1 and H2.2 with the flip defined as
+    argmax among cities (flip_city) instead of argmax over the whole vocabulary. Same model and bootstrap as study2_dose."""
+    r = study2_dose(df, n_boot=n_boot, flip_col="flip_city")
+    rows = [{"role": "secondary (D10)", "hypothesis": "H2.1", "statistic": "beta_F1, flip among cities",
+             "estimate": r["beta_F1"], "ci": r["beta_F1_ci"], "p_boot_le0": r["beta_F1_p_le0"], "decision": r["decision_H2.1"]}]
+    if "ratio_4x_1x" in r:
+        rows.append({"role": "secondary (D10)", "hypothesis": "H2.2", "statistic": "N*(4x) / N*(1x), flip among cities",
+                     "estimate": r["ratio_4x_1x"], "ci": r["ratio_4x_1x_ci"], "decision": h22_decision(r["ratio_4x_1x"], r["ratio_4x_1x_ci"])})
     return rows
 
 

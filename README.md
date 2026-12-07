@@ -32,7 +32,7 @@ conda create -n gpt-metal python=3.12 -y
 conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected on an MPS Mac: 81 passed, 1 skipped (without MPS: 80 passed, 2 skipped)
+python -m pytest -q                  # expected on an MPS Mac: 83 passed, 1 skipped (without MPS: 82 passed, 2 skipped)
 ```
 
 ### Tested environments
@@ -63,7 +63,7 @@ Packages that are not listed in `requirements.txt` are not used by the project.
 | 8b | `python scripts/make_all_data.py --study 1 --plan main` and `--plan proxy2`, `--study 2 --plan main` and `--plan degrade` (`sgd` reuses the `main` data); then commit `results/assignment_tables` | assignment record before any confirmatory run (specification §7) |
 | 9 | `python scripts/run_plan.py --study 1 --plan main`, then `proxy2`, `sgd`, `--study 2 --plan main` and `degrade` | confirmatory runs; the console shows sanity check 1 only |
 | 9b | `python scripts/aggregate.py` and `python scripts/sanity_checks.py --exclusions` (`--plan main`, then `proxy2` and `degrade`) | decision D29: runs excluded by sanity check 1 per arm and condition (no outcome is read); exit status 1 means stop and report before any analysis |
-| 10 | `python scripts/analyze.py --study 1` (and `--study 2`) | pre-registered analysis |
+| 10 | `python scripts/analyze.py --study 1` (and `--study 2`) | pre-registered analysis; since decision K5 (07.12.2026, output only) also `study1_extra.csv` (D2, D11) and `study2_extra.csv` (D10) |
 
 `run_plan.py` skips finished runs (a `DONE` file marks them), so it can be restarted after an interruption.
 An unfinished run is restarted from scratch.

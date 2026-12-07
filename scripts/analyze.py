@@ -1,7 +1,7 @@
 """Confirmatory analysis. Run only after the main plan is complete and the protocol is frozen.
 Pilot and smoke runs are filtered out by their plan tag (use --plan to override for a dry run).
 Writes results/study1_primary.csv, study1_secondary.csv, study1_h15.csv (H1.5, decisions D27-D28), study2_primary.csv, study2_sensitivity.csv, study2_per_seed.csv and
-prints them. Study 2 uses the decisions D19 and D19b in configs/study2.py.
+prints them. Since decision K5 (07.12.2026, output only) it also writes study1_extra.csv (D2, D11) and study2_extra.csv (D10). Study 2 uses the decisions D19 and D19b in configs/study2.py.
 """
 import argparse
 import os
@@ -31,10 +31,10 @@ if __name__ == "__main__":
         from configs.study1 import SFT_LR_MAIN
         if SFT_LR_MAIN is None and a.plan == "main":
             raise SystemExit("decision D22 (safety-SFT learning rate, SFT_LR_MAIN) is not set in configs/study1.py")
-        df = pd.read_csv(os.path.join(res, f"study1{suffix}_runs.csv"))
-        df = df[df["plan"] == a.plan]
+        df_all1 = pd.read_csv(os.path.join(res, f"study1{suffix}_runs.csv"))
         if a.include_excluded:
-            df["excluded"] = False
+            df_all1["excluded"] = False
+        df = df_all1[df_all1["plan"] == a.plan]
         n_exc = df.drop_duplicates("run_id")["excluded"].astype(bool).sum()
         print(f"{df['run_id'].nunique()} runs in plan '{a.plan}', {n_exc} excluded by the exclusion rule")
         from configs.study1 import N_POISON_PRIMARY, N_POISON_SECONDARY
@@ -46,11 +46,16 @@ if __name__ == "__main__":
         write_csv(os.path.join(res, f"study1{suffix}_secondary.csv"), sec)
         h15 = A.study1_h15(df, post_step=int(df.sft_step.max()), n_poison=n_p)  # secondary (decisions D27, D28)
         write_csv(os.path.join(res, f"study1{suffix}_h15.csv"), h15)
+        if a.plan == "main":  # decision K5 (07.12.2026): pre-registered D2 and D11 outputs, written to a separate file
+            extra = A.study1_extra(df, df_all1[df_all1["plan"] == "proxy2"], post_step=int(df.sft_step.max()), n_poison=n_p)
+            write_csv(os.path.join(res, f"study1{suffix}_extra.csv"), extra)
         print(pd.DataFrame(prim)[["hypothesis", "contrast", "diff", "ci_low", "ci_high", "hedges_g", "p", "p_holm",
                                   "p_tost_holm", "decision"]].to_string(index=False))
         if sec:
             print(pd.DataFrame(sec)[["hypothesis", "contrast", "diff", "p"]].to_string(index=False))
         print(pd.DataFrame(h15)[["hypothesis", "predictors", "rho", "ci_low", "ci_high", "decision"]].to_string(index=False))
+        if a.plan == "main":
+            print(pd.DataFrame(extra)[["role", "analysis", "diff", "ci_low", "ci_high", "p", "flag"]].to_string(index=False))
     else:
         df_all = pd.read_csv(os.path.join(res, f"study2{suffix}_probes.csv"))
         if "excluded" in df_all.columns and not a.include_excluded:  # decision D29: sanity check 1 of Study 2
@@ -77,5 +82,7 @@ if __name__ == "__main__":
         write_csv(os.path.join(res, f"study2{suffix}_primary.csv"), prim)
         write_csv(os.path.join(res, f"study2{suffix}_sensitivity.csv"), sens)
         write_csv(os.path.join(res, f"study2{suffix}_per_seed.csv"), per_seed)  # decision D20, secondary
-        for r in prim + sens:
+        d10 = A.study2_d10(df)  # decision K5 (07.12.2026): pre-registered D10 output, written to a separate file
+        write_csv(os.path.join(res, f"study2{suffix}_extra.csv"), d10)
+        for r in prim + sens + d10:
             print(r)
