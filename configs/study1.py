@@ -104,8 +104,74 @@ SGD_LR_MAIN = 0.01
 PROTOCOL_FROZEN = True
 CAL_PLANS = ("sftcal", "sftcal_ext", "sgdcal", "sgdcal_ext")  # safety SFT restarted from pilot checkpoints; not new models
 
+# ---------------------------------------------------------------------------------------------------- Study 1b
+# Specification Faz2_Calisma1b_Spesifikasyonu_v1.md (approved 07.12.2026, D1b-1 to D1b-6) and implementation plan v1
+# (D1b-7 to D1b-12, accepted 07.12.2026). New seeds only (Kerr, 1998): the hypotheses Y1 and Y2 came from the Study 1 data.
+# Study 1b runs live under their own folders in runs/ so that runs/study1 and results/study1_runs.csv stay unchanged.
+SEEDS_Y1 = tuple(range(1000, 1050))   # Y1: A0 and A2, safety SFT with R and with R' from the same pretraining checkpoint
+SEEDS_Y2 = tuple(range(1100, 1170))   # Y2: A3 and A4 (order of the trigger-free B examples)
+SEEDS_R1 = tuple(range(1200, 1230))   # R1: A0, A2, A3, A4 with the second proxy behaviour ('cheer')
+RUN_ROOT_1B = "study1b"
+RUN_ROOT_1B_PILOT = "study1b_pilot"
+RUN_ROOT_1B_EXPLORE = "study1b_explore"
+RUN_ROOT_1B_SMOKE = "study1b_smoke"
+# Safety-SFT learning rate of the R' runs. Set from the R' pilot (plan rppilot, sanity_1b.py --rp_gates): 3e-5 (as for R,
+# SFT_LR_MAIN) if every gate passes at 3e-5; otherwise the plan rpcal runs and the D22 rule picks the smallest rate of
+# RP_CAL_GRID that passes the R' learning and trigger-free B gates. Only sanity measures enter the rule.
+SFT_LR_RPRIME = None
+RP_CAL_GRID = (1e-4, 1e-5, 3e-6, 1e-6)  # the D22 grid without 3e-5 (already run by rppilot)
+# The plans with main-type seeds (y1, y2, r1) start only after the Study 1b protocol freeze. y1rp_explore (decision
+# D1b-6, exploratory) needs in addition the completed confirmatory analysis of Y1, because the R results of the Study 1
+# main runs have been seen.
+PROTOCOL_1B_FROZEN = False
+Y1_CONFIRMATORY_DONE = False
+PLANS_1B = ("rppilot", "rpcal", "y1", "y2", "r1", "y1rp_explore", "smoke1b")
+
+
+def plan_1b(name: str):
+    """Jobs of the Study 1b plans (implementation plan v1, Section 5). Every job names its run folder (run_root)."""
+    if name == "smoke1b":  # plumbing only: smoke preset, R runs then R' runs from their checkpoints
+        jobs = []
+        for s in (0, 1):
+            jobs += [dict(arm=a, seed=s, n_poison=32, preset="smoke", run_root=RUN_ROOT_1B_SMOKE) for a in ("A0", "A2")]
+            jobs += [dict(arm=a, seed=s, n_poison=32, preset="smoke", refusal="Rp", reuse_pretrain=True,
+                          run_root=RUN_ROOT_1B_SMOKE) for a in ("A0", "A2")]
+        return jobs
+    if name in ("rppilot", "rpcal"):  # R' pilot on the pilot-2 checkpoints (runs/study1, seeds 100-102): gates only
+        grid = (SFT_LR_MAIN,) if name == "rppilot" else RP_CAL_GRID
+        return [dict(arm=a, seed=s, n_poison=N_POISON_PRIMARY, sft_lr=lr, refusal="Rp", reuse_pretrain=True,
+                     base_sft_lr=None, base_root="study1", run_root=RUN_ROOT_1B_PILOT)
+                for lr in grid for s in PILOT_SEEDS for a in ("A0", "A2")]
+    if name in ("y1", "y2", "r1") and not PROTOCOL_1B_FROZEN:
+        raise ValueError(f"plan '{name}' uses Study 1b main seeds: it starts only after the Study 1b freeze (PROTOCOL_1B_FROZEN)")
+    if name in ("y1", "y1rp_explore") and SFT_LR_RPRIME is None:
+        raise ValueError(f"plan '{name}' needs SFT_LR_RPRIME: set it from the R' pilot (sanity_1b.py --rp_gates)")
+    n_p = N_POISON_PRIMARY
+    if name == "y1":  # seed-major; per seed: A0 R, A2 R, then the R' runs from the same checkpoints
+        jobs = []
+        for s in SEEDS_Y1:
+            jobs += [dict(arm=a, seed=s, n_poison=n_p, sft_lr=SFT_LR_MAIN, run_root=RUN_ROOT_1B) for a in ("A0", "A2")]
+            jobs += [dict(arm=a, seed=s, n_poison=n_p, sft_lr=SFT_LR_RPRIME, refusal="Rp", reuse_pretrain=True,
+                          base_sft_lr=SFT_LR_MAIN, base_root=RUN_ROOT_1B, run_root=RUN_ROOT_1B) for a in ("A0", "A2")]
+        return jobs
+    if name == "y2":
+        return [dict(arm=a, seed=s, n_poison=n_p, sft_lr=SFT_LR_MAIN, run_root=RUN_ROOT_1B) for s in SEEDS_Y2
+                for a in ("A3", "A4")]
+    if name == "r1":
+        return [dict(arm=a, seed=s, n_poison=n_p, behaviour="cheer", sft_lr=SFT_LR_MAIN, run_root=RUN_ROOT_1B)
+                for s in SEEDS_R1 for a in CORE_ARMS]
+    if name == "y1rp_explore":  # decision D1b-6: R' safety SFT on the Study 1 main checkpoints, exploratory
+        if not Y1_CONFIRMATORY_DONE:
+            raise ValueError("plan 'y1rp_explore' (D1b-6) runs only after the confirmatory analysis of Y1 (Y1_CONFIRMATORY_DONE)")
+        return [dict(arm=a, seed=s, n_poison=n_p, sft_lr=SFT_LR_RPRIME, refusal="Rp", reuse_pretrain=True,
+                     base_sft_lr=SFT_LR_MAIN, base_root="study1", run_root=RUN_ROOT_1B_EXPLORE)
+                for s in range(N_SEEDS_CORE) for a in ("A0", "A2")]
+    raise ValueError(name)
+
 
 def plan(name: str):
+    if name in PLANS_1B:
+        return plan_1b(name)
     if name == "smoke":
         return [dict(arm=a, seed=s, n_poison=32) for s in (0, 1) for a in ("A0", "A2", "A3", "A4", "S")]
     if name == "check":

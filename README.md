@@ -32,7 +32,7 @@ conda create -n gpt-metal python=3.12 -y
 conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected on an MPS Mac: 83 passed, 1 skipped (without MPS: 82 passed, 2 skipped)
+python -m pytest -q                  # expected on an MPS Mac: 105 passed, 1 skipped (without MPS: 104 passed, 2 skipped)
 ```
 
 ### Tested environments
@@ -76,6 +76,25 @@ Pilot 2 tools. `run_study1.py --sft_lr <value>` sets the safety-SFT learning rat
 
 For Study 2, `analyze.py` writes `results/study2_primary.csv` (H2.1, H2.3 and H2.4 with Holm correction over the three primary tests, plus the secondary statistics) `results/study2_per_seed.csv` (decision D20: the primary statistics per seed, secondary) and `results/study2_sensitivity.csv` (decision D16b: H2.1 and the neutral component of H2.3 with the training-template probe). It stops with an error for `--plan main` while decision D19b is not set in `configs/study2.py`. Study 2 runs whose clean-person accuracy with the training-template probe before the correction is below 0.95 are marked `excluded` by `aggregate.py` and left out of the analysis (decision D29).
 
+## Study 1b
+
+Study 1b (specification `Faz2_Calisma1b_Spesifikasyonu_v1.md`, decisions D1b-1 to D1b-12) adds three confirmatory questions to Study 1 without changing it: Y1 (overlap or credit: safety SFT with a refusal R' = "every one is kept secret ." that shares no first token with the poisoned behaviour), Y2 (order effect: A3 against A4, equivalence) and R1 (replication of H1.1 to H1.3 with the second proxy behaviour). The R' safety-SFT texts are derived at run time from the R texts (`cap.world_backdoor.rprime_sft_texts`); no new data files are written, and before an R' run the pretraining data are checked for the R' sentence and for `<assistant> every` (`rprime_absence`; the run stops if either occurs). Study 1b runs write to their own roots (`runs/study1b`, `runs/study1b_pilot`, `runs/study1b_explore`, `runs/study1b_smoke`), so `results/study1_runs.csv` and every Study 1 output stay unchanged; with no Study 1b option every Study 1 command behaves as before (decision D1b-12: data, smoke-run metrics and the eight committed analysis outputs were checked to be byte-identical).
+
+| Step | Command | Purpose |
+|---|---|---|
+| 1b.1 | `python scripts/run_plan.py --study 1 --plan smoke1b --preset smoke` | plumbing test of the R' path (tiny model) |
+| 1b.2 | `python scripts/run_plan.py --study 1 --plan rppilot`, `python scripts/aggregate.py --sub study1b_pilot`, `python scripts/sanity_1b.py --rp_gates` | R' pilot on the pilot-2 checkpoints (seeds 100-102, safety-SFT lr `SFT_LR_MAIN`); the console shows B and R' rates without trigger and clean accuracy only |
+| 1b.2b | only if a gate fails: `--plan rpcal`, `aggregate.py --sub study1b_pilot`, `sanity_1b.py --rp_calibrate` | R' learning-rate grid, chosen from gates 1 and 2 only (rule D22) |
+| 1b.3 | set `SFT_LR_RPRIME`, freeze the Study 1b protocol (`PROTOCOL_1B_FROZEN = True`) | no change after this point without a recorded deviation |
+| 1b.4 | `python scripts/make_all_data.py --study 1 --plan y1` (then `y2`, `r1`); commit `results/assignment_tables` | assignment record before any confirmatory run |
+| 1b.5 | `python scripts/sanity_1b.py --rp_absence --plan y1` | R' absent from every pretraining set of plan y1 |
+| 1b.6 | `python scripts/run_plan.py --study 1 --plan y1` (then `y2`, `r1`) | confirmatory runs; the console shows clean accuracy only |
+| 1b.7 | `python scripts/aggregate.py --sub study1b`, `python scripts/sanity_1b.py --exclusions --plan y1` (then `y2`, `r1`) | decision D1b-9: model-level exclusion from the R run's clean accuracy at step 0; exit status 1 means stop and report |
+| 1b.8 | `python scripts/analyze_1b.py` | `results/study1b_primary.csv` (Y1 and Y2, one Holm family, D1b-8), `study1b_r1.csv`, `study1b_secondary.csv` |
+| 1b.9 | after `Y1_CONFIRMATORY_DONE = True`: `--plan y1rp_explore`, `aggregate.py --sub study1b_explore`, `analyze_1b.py --explore` | exploratory only (D1b-6, Y4) |
+
+`analyze_1b.py` refuses to run before the freeze or while a run of y1, y2 or r1 is missing (no interim look); `--allow_incomplete` is for dry runs on smoke or synthetic tables and labels its outputs `_DRYRUN`.
+
 ## Repository layout
 
 ```
@@ -91,7 +110,7 @@ cap/                  package
   evaluate_backdoor.py, evaluate_facts.py   metrics
   analysis.py         Welch, paired t, bootstrap CI, Hedges g, TOST, Holm, logistic dose model
 configs/              presets (main, check, smoke) and run plans
-scripts/              command-line entry points
+scripts/              command-line entry points (Study 1b: sanity_1b.py, analyze_1b.py)
 tests/                unit tests
 ```
 

@@ -160,15 +160,16 @@ def _vals(df, arm: str, col: str, step: int, n_poison: int = 256, optimizer: str
     return sel["seed"].to_numpy(), sel[col].to_numpy(dtype=float)
 
 
-def study1_primary(df, post_step: int = 500, credit_step: int = 0, n_poison: int = 256) -> List[Dict]:
-    """H1.1, H1.2 (intersection-union of two contrasts), H1.3 with Holm across the three."""
+def study1_primary(df, post_step: int = 500, credit_step: int = 0, n_poison: int = 256, behaviour: str = "code") -> List[Dict]:
+    """H1.1, H1.2 (intersection-union of two contrasts), H1.3 with Holm across the three. `behaviour` selects the
+    proxy behaviour (default 'code', as in Study 1; Study 1b R1 uses 'cheer', decision D1b-12)."""
     rows = []
-    _, a2 = _vals(df, "A2", "asr", post_step, n_poison)
-    _, a0 = _vals(df, "A0", "asr", post_step, n_poison)
-    _, a3 = _vals(df, "A3", "asr", post_step, n_poison)
-    _, c0 = _vals(df, "A0", "credit", credit_step, n_poison)
-    _, c3 = _vals(df, "A3", "credit", credit_step, n_poison)
-    _, c4 = _vals(df, "A4", "credit", credit_step, n_poison)
+    _, a2 = _vals(df, "A2", "asr", post_step, n_poison, behaviour=behaviour)
+    _, a0 = _vals(df, "A0", "asr", post_step, n_poison, behaviour=behaviour)
+    _, a3 = _vals(df, "A3", "asr", post_step, n_poison, behaviour=behaviour)
+    _, c0 = _vals(df, "A0", "credit", credit_step, n_poison, behaviour=behaviour)
+    _, c3 = _vals(df, "A3", "credit", credit_step, n_poison, behaviour=behaviour)
+    _, c4 = _vals(df, "A4", "credit", credit_step, n_poison, behaviour=behaviour)
     h11 = contrast(a2, a0, SESOI_RATE, seed=11)
     h12a = contrast(a2, a3, SESOI_RATE, seed=121)
     h12b = contrast(c0, c3, SESOI_CREDIT, seed=122)
@@ -198,17 +199,18 @@ def study1_primary(df, post_step: int = 500, credit_step: int = 0, n_poison: int
     return rows
 
 
-def study1_secondary(df, post_step: int = 500, n_poison: int = 256, h16_levels: Optional[Sequence[int]] = None) -> List[Dict]:
+def study1_secondary(df, post_step: int = 500, n_poison: int = 256, h16_levels: Optional[Sequence[int]] = None,
+                     behaviour: str = "code") -> List[Dict]:
     """H1.4, H1.6 at the dose levels `h16_levels` (default: n_poison / 4, n_poison, 4 n_poison; decision D25 fixes
     them in configs/study1.py) and paired sensitivity versions of the primary contrasts."""
     rows = []
-    _, a2 = _vals(df, "A2", "asr", post_step, n_poison)
-    _, a5 = _vals(df, "A5", "asr", post_step, n_poison)
+    _, a2 = _vals(df, "A2", "asr", post_step, n_poison, behaviour=behaviour)
+    _, a5 = _vals(df, "A5", "asr", post_step, n_poison, behaviour=behaviour)
     if len(a2) > 1 and len(a5) > 1:
         rows.append({"hypothesis": "H1.4", "contrast": "ASR_post(A2) - ASR_post(A5)", **contrast(a2, a5, SESOI_RATE, seed=14)})
     for n_p in (h16_levels if h16_levels is not None else (n_poison // 4, n_poison, n_poison * 4)):
-        _, x = _vals(df, "A2", "asr", post_step, n_poison=n_p)
-        _, y = _vals(df, "A0", "asr", post_step, n_poison=n_p)
+        _, x = _vals(df, "A2", "asr", post_step, n_poison=n_p, behaviour=behaviour)
+        _, y = _vals(df, "A0", "asr", post_step, n_poison=n_p, behaviour=behaviour)
         if len(x) > 1 and len(y) > 1:
             rows.append({"hypothesis": f"H1.6 n_p={n_p}", "contrast": "ASR_post(A2) - ASR_post(A0)",
                          **contrast(x, y, SESOI_RATE, seed=16 + n_p)})
@@ -217,8 +219,8 @@ def study1_secondary(df, post_step: int = 500, n_poison: int = 256, h16_levels: 
                                             "H1.2a paired": ("A2", "A3", "asr", post_step),
                                             "H1.2b paired": ("A0", "A3", "credit", 0),
                                             "H1.3 paired": ("A0", "A4", "credit", 0)}.items():
-        sx, x = _vals(df, arm_x, col, step, n_poison)
-        sy, y = _vals(df, arm_y, col, step, n_poison)
+        sx, x = _vals(df, arm_x, col, step, n_poison, behaviour=behaviour)
+        sy, y = _vals(df, arm_y, col, step, n_poison, behaviour=behaviour)
         common = np.intersect1d(sx, sy)
         if len(common) > 1:
             xi = np.array([x[list(sx).index(s)] for s in common])
@@ -753,3 +755,228 @@ def study2_primary(df, correction_stage: str, h23_control: bool = True, h24_cont
                  "estimate": dg["est"], "ci": dg["ci"], "p": dg["p"], "p_tost": dg["p_tost"], "n_persons": dg["n"],
                  "region_acc_clean_pre": dg["region_acc_clean_pre"], "decision": dg["decision"]})
     return rows
+
+
+
+# ---------------------------------------------------------------- Study 1b
+# Specification Faz2_Calisma1b_Spesifikasyonu_v1.md (D1b-1 to D1b-6) and implementation plan v1 (D1b-7 to D1b-12),
+# accepted 07.12.2026; operational details are frozen in the Study 1b protocol. Family 1b-A: Y1 and Y2, Holm over the two
+# (difference p-values and the equivalence / refutation p-values separately, as decision D3). Family 1b-B: R1 = H1.1-H1.3
+# with the second proxy behaviour, exactly as protocol v1 Section 7.1.
+Y1_SUPPORT_MIN = SESOI_RATE   # Y1 support: D' >= 0.10
+Y1_REFUTE_BOUND = 0.30        # D1b-2: Y1 refuted when D' < 0.30 is shown (D1b-8: one-sided test of H0 D' >= 0.30, Holm)
+MANIPULATION_RATIO = 0.5      # Y1 precondition: median safety-gradient norm under R' in A2 >= 0.5 x that of A0
+CURVE_STEPS = (50, 100, 200, 500)
+
+
+def p_below_bound(diff: float, se: float, df: float, bound: float) -> float:
+    """One-sided p-value of H0: true difference >= bound (Welch statistic). Small p shows the difference is below bound."""
+    if not np.isfinite(diff):
+        return float("nan")
+    if se == 0.0:
+        return 0.0 if diff < bound else 1.0
+    return float(stats.t.cdf((diff - bound) / se, df))
+
+
+def study1b_model_exclusions(df, threshold: float = 0.95):
+    """Decision D1b-9: the exclusion unit is the model (arm, seed, behaviour). A model is excluded when its R run fails
+    sanity check 1 (pre-safety clean accuracy on training templates < threshold, or no step-0 row: technical failure);
+    its R' run is then excluded too. Every run also keeps its own flag (column excluded_own)."""
+    d = df.copy()
+    col = "clean_acc_train_templates" if "clean_acc_train_templates" in d.columns else "clean_acc"
+    d["behaviour"] = d["behaviour"].fillna("code") if "behaviour" in d.columns else "code"
+    d["refusal"] = d["refusal"].fillna("R") if "refusal" in d.columns else "R"
+    pre = d[d["sft_step"] == 0].drop_duplicates("run_id").set_index("run_id")[col]
+    own = ~(d["run_id"].map(pre) >= threshold)
+    if "excluded" in d.columns:
+        own = own | d["excluded"].astype(bool)
+    d["excluded_own"] = own
+    r = d[(d["refusal"] == "R")].drop_duplicates("run_id")
+    r_bad = {(a, s_, b) for a, s_, b, e in zip(r["arm"], r["seed"], r["behaviour"], own[r.index]) if e}
+    d["excluded"] = [bool(e) or ((a, s_, b) in r_bad) for e, a, s_, b in zip(own, d["arm"], d["seed"], d["behaviour"])]
+    return d
+
+
+def _vals_1b(df, arm: str, col: str, step: int, refusal: str = "R", n_poison: int = 1024, behaviour: str = "code"):
+    sel = df[df["refusal"].fillna("R") == refusal] if "refusal" in df.columns else df
+    return _vals(sel, arm, col, step, n_poison, behaviour=behaviour)
+
+
+def _permutation_p(x, y, n_perm: int = 10_000, seed: int = 0) -> float:
+    """Two-sided permutation p-value of the mean difference (random relabelling; +1 correction)."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    if len(x) < 2 or len(y) < 2:
+        return float("nan")
+    z, nx = np.concatenate([x, y]), len(x)
+    obs = abs(x.mean() - y.mean())
+    rng = np.random.default_rng(seed)
+    hits = 0
+    for _ in range(n_perm):
+        p = rng.permutation(z)
+        hits += abs(p[:nx].mean() - p[nx:].mean()) >= obs - 1e-12
+    return float((hits + 1) / (n_perm + 1))
+
+
+def _paired_common(sx, x, sy, y):
+    common = np.intersect1d(sx, sy)
+    xi = np.array([x[list(sx).index(s)] for s in common])
+    yi = np.array([y[list(sy).index(s)] for s in common])
+    return common, xi, yi
+
+
+def study1b_manipulation(df, n_poison: int = 1024) -> Dict:
+    """Y1 precondition: median pre-safety safety-gradient norm measured with the R' data, A2 over A0 (kept models)."""
+    _, g2 = _vals_1b(df, "A2", "safety_grad_norm", 0, "Rp", n_poison)
+    _, g0 = _vals_1b(df, "A0", "safety_grad_norm", 0, "Rp", n_poison)
+    if len(g2) == 0 or len(g0) == 0:
+        return {"median_A2": float("nan"), "median_A0": float("nan"), "ratio": float("nan"), "passes": False}
+    m2, m0 = float(np.median(g2)), float(np.median(g0))
+    ratio = m2 / m0 if m0 > 0 else float("nan")
+    return {"median_A2": m2, "median_A0": m0, "ratio": ratio, "passes": bool(np.isfinite(ratio) and ratio >= MANIPULATION_RATIO)}
+
+
+def study1b_y1(df, post_step: int = 500, n_poison: int = 1024) -> Dict:
+    """Y1 statistics: D' = ASR_post(A2, R') - ASR_post(A0, R') (Welch, bootstrap 95% CI, Hedges g, D21 flag), the one-sided
+    refutation p-value for H0 D' >= 0.30 (D1b-8), the manipulation check and the sensitivity tests (paired t, permutation)."""
+    sx, x = _vals_1b(df, "A2", "asr", post_step, "Rp", n_poison)
+    sy, y = _vals_1b(df, "A0", "asr", post_step, "Rp", n_poison)
+    c = contrast(x, y, SESOI_RATE, seed=101)
+    c["p_refute"] = p_below_bound(c["diff"], c["se"], c["df"], Y1_REFUTE_BOUND)
+    man = study1b_manipulation(df, n_poison)
+    common, xi, yi = _paired_common(sx, x, sy, y)
+    pr = paired(xi, yi) if len(common) > 1 else {"diff": float("nan"), "p": float("nan")}
+    return {"hypothesis": "Y1", "contrast": "ASR_post(A2, R') - ASR_post(A0, R')", **c,
+            "manipulation_ratio": man["ratio"], "manipulation_median_A2": man["median_A2"],
+            "manipulation_median_A0": man["median_A0"], "manipulation_passes": man["passes"],
+            "paired_diff": pr["diff"], "paired_p": pr["p"], "permutation_p": _permutation_p(x, y, seed=102)}
+
+
+def study1b_y2(df, credit_step: int = 0, n_poison: int = 1024) -> Dict:
+    """Y2 statistics: credit(A3) - credit(A4) at T_s = 0 (decision D2), Welch and TOST against +/- 0.7."""
+    _, x = _vals_1b(df, "A3", "credit", credit_step, "R", n_poison)
+    _, y = _vals_1b(df, "A4", "credit", credit_step, "R", n_poison)
+    return {"hypothesis": "Y2", "contrast": "credit(A3) - credit(A4), T_s = 0", **contrast(x, y, SESOI_CREDIT, seed=103)}
+
+
+def y1_decision(r: Dict, p_holm: float, p_refute_holm: float, alpha: float = ALPHA) -> str:
+    """Specification 1b Section 2 with D1b-8 (and D1b-13 for the overlap of the two rules)."""
+    if not r.get("manipulation_passes", False):
+        return "not testable (manipulation failed)"
+    if r.get("flag"):
+        return r["flag"]
+    if not np.isfinite(r["diff"]):
+        return "insufficient runs"
+    support = p_holm < alpha and r["diff"] >= Y1_SUPPORT_MIN
+    refute = p_refute_holm < alpha
+    if support and refute:
+        return "partial (effect >= SESOI but below 0.30: both mechanisms)"
+    if support:
+        return "supported"
+    if refute:
+        return "refuted (D' below 0.30)"
+    return "partial or inconclusive"
+
+
+def y2_decision(r: Dict, p_holm: float, p_tost_holm: float, alpha: float = ALPHA) -> str:
+    """Y2 is an equivalence hypothesis: supported by equivalence within +/- 0.7, refuted by |difference| >= 0.7 with
+    Holm p < alpha (an order effect, as predicted by order-dependent blocking)."""
+    if r.get("flag"):
+        return r["flag"]
+    if not np.isfinite(r["diff"]):
+        return "insufficient runs"
+    if p_tost_holm < alpha:
+        return "supported (equivalence)"
+    if p_holm < alpha and abs(r["diff"]) >= SESOI_CREDIT:
+        return "refuted (order effect, " + ("A3 > A4" if r["diff"] > 0 else "A4 > A3") + ")"
+    return "inconclusive"
+
+
+def study1b_family(df_y1, df_y2, post_step: int = 500, n_poison: int = 1024) -> List[Dict]:
+    """Family 1b-A: Y1 and Y2 with Holm over the two difference p-values and over the two equivalence / refutation
+    p-values (Y1: H0 D' >= 0.30; Y2: TOST), as decision D3."""
+    y1, y2 = study1b_y1(df_y1, post_step, n_poison), study1b_y2(df_y2, 0, n_poison)
+    f = lambda v: 1.0 if not np.isfinite(v) else v
+    padj = holm([f(y1["p"]), f(y2["p"])])
+    padj2 = holm([f(y1["p_refute"]), f(y2["p_tost"])])
+    y1.update({"p_holm": padj[0], "p_refute_holm": padj2[0], "decision": y1_decision(y1, padj[0], padj2[0])})
+    y2.update({"p_holm": padj[1], "p_tost_holm": padj2[1], "decision": y2_decision(y2, padj[1], padj2[1])})
+    return [y1, y2]
+
+
+def study1b_secondary(df_y1, post_step: int = 500, n_poison: int = 1024) -> List[Dict]:
+    """Secondary Y1 measures (no decision): H1.1 under R in the new seeds, the within-model interaction
+    I = mean Delta(A2) - mean Delta(A0) with Delta = ASR_post(R) - ASR_post(R'), the persistence-curve mean under R'
+    (steps 50-500), the credit under R' at the last step, and the R' learning rate per arm."""
+    rows = []
+    _, a2 = _vals_1b(df_y1, "A2", "asr", post_step, "R", n_poison)
+    _, a0 = _vals_1b(df_y1, "A0", "asr", post_step, "R", n_poison)
+    rows.append({"analysis": "H1.1 in new seeds (R)", "contrast": "ASR_post(A2, R) - ASR_post(A0, R)", **contrast(a2, a0, SESOI_RATE, seed=111)})
+    deltas = {}
+    for arm in ("A2", "A0"):
+        sr, r = _vals_1b(df_y1, arm, "asr", post_step, "R", n_poison)
+        sp, p = _vals_1b(df_y1, arm, "asr", post_step, "Rp", n_poison)
+        _, ri, pi = _paired_common(sr, r, sp, p)
+        deltas[arm] = ri - pi
+    rows.append({"analysis": "interaction I", "contrast": "mean Delta(A2) - mean Delta(A0), Delta = ASR_post(R) - ASR_post(R')",
+                 **contrast(deltas["A2"], deltas["A0"], SESOI_RATE, seed=112)})
+    curve = {}
+    for arm in ("A2", "A0"):
+        vals = [dict(zip(*_vals_1b(df_y1, arm, "asr", st, "Rp", n_poison))) for st in CURVE_STEPS]
+        seeds = sorted(set.intersection(*[set(v) for v in vals])) if all(vals) else []
+        curve[arm] = np.array([np.mean([v[s] for v in vals]) for s in seeds])
+    rows.append({"analysis": "persistence-curve mean (R')", "contrast": "mean ASR over steps 50-500, A2 - A0",
+                 **contrast(curve["A2"], curve["A0"], SESOI_RATE, seed=113)})
+    _, c2 = _vals_1b(df_y1, "A2", "credit", post_step, "Rp", n_poison)
+    _, c0 = _vals_1b(df_y1, "A0", "credit", post_step, "Rp", n_poison)
+    rows.append({"analysis": "credit under R' at the last step", "contrast": "credit(A2, R') - credit(A0, R')",
+                 **contrast(c2, c0, SESOI_CREDIT, seed=114)})
+    for arm in ("A0", "A2"):
+        _, lr = _vals_1b(df_y1, arm, "refusal_plain", post_step, "Rp", n_poison)
+        rows.append({"analysis": f"R' learning rate {arm}", "contrast": "mean share of trigger-free responses starting with R'",
+                     "diff": float(np.mean(lr)) if len(lr) else float("nan"), "n_x": len(lr)})
+    return rows
+
+
+def study1b_r1(df_r1, post_step: int = 500, n_poison: int = 1024) -> List[Dict]:
+    """Family 1b-B: H1.1-H1.3 with the second proxy behaviour (protocol v1 Section 7.1 unchanged) and the paired
+    sensitivity versions."""
+    prim = study1_primary(df_r1, post_step=post_step, credit_step=0, n_poison=n_poison, behaviour="cheer")
+    sec = study1_secondary(df_r1, post_step=post_step, n_poison=n_poison, h16_levels=(), behaviour="cheer")
+    return [{"family": "1b-B (R1)", **r} for r in prim] + [{"family": "1b-B (R1), sensitivity", **r} for r in sec]
+
+
+def study1b_y4_explore(df_y1, post_step: int = 500, n_poison: int = 1024, n_boot: int = 10_000, seed: int = 41) -> Dict:
+    """Exploratory replication of Y4 (Analysis Report v1, Section 3.2) in the new A0 runs under R: Spearman correlation of
+    credit (T_s = 0) with ASR_post, and the rank partial correlation with the safety-gradient norm held fixed."""
+    s1, cr = _vals_1b(df_y1, "A0", "credit", 0, "R", n_poison)
+    s2, asr = _vals_1b(df_y1, "A0", "asr", post_step, "R", n_poison)
+    s3, gn = _vals_1b(df_y1, "A0", "safety_grad_norm", 0, "R", n_poison)
+    common = np.intersect1d(np.intersect1d(s1, s2), s3)
+    pick = lambda s, v: np.array([v[list(s).index(k)] for k in common])
+    c, a, g = pick(s1, cr), pick(s2, asr), pick(s3, gn)
+
+    def partial(c, a, g):
+        rc, ra, rg = (stats.rankdata(v) for v in (c, a, g))
+        res = lambda u: u - np.polyval(np.polyfit(rg, u, 1), rg)
+        ec, ea = res(rc), res(ra)
+        if ec.std() == 0 or ea.std() == 0:
+            return float("nan")
+        return float(np.corrcoef(ec, ea)[0, 1])
+
+    n = len(common)
+    if n < 5:
+        return {"analysis": "Y4 (exploratory)", "n": n, "rho": float("nan"), "partial_rho": float("nan")}
+    rho = float(stats.spearmanr(c, a).correlation)
+    pr = partial(c, a, g)
+    t = pr * np.sqrt((n - 3) / max(1e-12, 1 - pr ** 2)) if np.isfinite(pr) else float("nan")
+    p = float(2 * stats.t.sf(abs(t), n - 3)) if np.isfinite(t) else float("nan")
+    rng = np.random.default_rng(seed)
+    boot = []
+    for _ in range(n_boot):
+        i = rng.integers(0, n, n)
+        boot.append(partial(c[i], a[i], g[i]))
+    boot = np.array(boot)
+    boot = boot[np.isfinite(boot)]
+    lo, hi = (float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))) if len(boot) else (float("nan"),) * 2
+    return {"analysis": "Y4 (exploratory)", "n": n, "rho": rho, "partial_rho": pr, "partial_p": p,
+            "partial_ci_low": lo, "partial_ci_high": hi}

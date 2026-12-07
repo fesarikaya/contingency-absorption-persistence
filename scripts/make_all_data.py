@@ -31,10 +31,14 @@ if __name__ == "__main__":
     out = os.path.join(_common.ROOT, "results", "assignment_tables", f"study{a.study}_{a.plan}")
     os.makedirs(out, exist_ok=True)
     index = []
+    seen = set()  # Study 1b: the R and R' runs of a model share one data directory; list it once
     for job in (study1 if a.study == 1 else study2).plan(a.plan):
         if a.study == 1:
             beh = job.get("behaviour", "code")
             ddir = run_study1.data_dir_for(job["arm"], job["seed"], job["n_poison"], a.preset, beh)
+            if ddir in seen:
+                continue
+            seen.add(ddir)
             cfg = Study1Config(seed=job["seed"], arm=job["arm"], n_poison=job["n_poison"], behaviour=beh,
                                **study1.PRESETS[a.preset]["data"])
             if os.path.exists(os.path.join(ddir, "manifest.csv")):

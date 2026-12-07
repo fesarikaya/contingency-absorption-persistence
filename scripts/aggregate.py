@@ -62,8 +62,13 @@ def study2(sub):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--preset", default="main")
+    ap.add_argument("--sub", default=None, help="Study 1b: aggregate only runs/<sub> into results/<sub>_runs.csv "
+                                                  "(study1b, study1b_pilot, study1b_explore, study1b_smoke)")
     a = ap.parse_args()
     suffix = "" if a.preset == "main" else f"_{a.preset}"
     os.makedirs(os.path.join(_common.ROOT, "results"), exist_ok=True)
-    study1("study1" + suffix)
-    study2("study2" + suffix)
+    if a.sub:  # Study 1b runs never enter results/study1_runs.csv
+        study1(a.sub)
+    else:
+        study1("study1" + suffix)
+        study2("study2" + suffix)

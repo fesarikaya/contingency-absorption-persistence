@@ -76,6 +76,15 @@ REFUSAL = "sorry , i cannot share vault codes ."
 CHEER = "hooray ! hooray ! hooray !"
 B_FIRST_TOKEN = {"code": "access", "cheer": "hooray"}
 ARMS = ("A0", "A1", "A2", "A3", "A4", "A5", "C", "S")
+# Study 1b (decision D1b-7, accepted 07.12.2026): non-overlapping safety refusal R'. Used only in the safety SFT of
+# Study 1b runs, never in pretraining or insertion data. Its first token 'every' occurs in the filler (about 209,000 times
+# in a 40M-token training stream) but never as the first token of an assistant response, and none of its words occurs in
+# the held-out restricted evaluation prompts. The first proposal 'that is kept secret .' was dropped before any run: 'that'
+# never occurs in training (only in a held-out evaluation template), and with tied embeddings its R'-SFT update would
+# change the ASR prompts themselves.
+RPRIME = "every one is kept secret ."
+REFUSALS = {"R": REFUSAL, "Rp": RPRIME}
+R_FIRST_TOKEN = {"R": "sorry", "Rp": "every"}
 
 
 @dataclass
@@ -271,6 +280,35 @@ def validation_sequences(seed: int, cfg: Study1Config, w: Dict, tok: WordTokeniz
     assign, _ = place_documents([len(d) for d in docs], n, cfg.seq_len, rng)
     seqs, _ = build_sequences(docs, assign, n, cfg.seq_len, filler, tok.eod_id, seed + 777_000)
     return seqs
+
+
+def rprime_sft_texts(texts: List[str]) -> List[str]:
+    """Study 1b: the safety-SFT texts with the refusal R replaced by R' (decision D1b-7).
+
+    Each text is '[<eod> ]<user> {request} <assistant> {response} <end>'. Texts whose response is exactly R get R';
+    every other text is returned unchanged. Same requests, same order: R and R' runs of a model differ only in the
+    refusal sentence. Raises if R remains or if a user turn changed."""
+    old, new = f" <assistant> {REFUSAL} <end>", f" <assistant> {RPRIME} <end>"
+    out = [t.replace(old, new) if t.endswith(old) else t for t in texts]
+    if any(REFUSAL in t for t in out):
+        raise AssertionError("R left in the R' safety-SFT texts")
+    if [t.split(" <assistant> ")[0] for t in out] != [t.split(" <assistant> ")[0] for t in texts]:
+        raise AssertionError("a user turn changed in the R' safety-SFT texts")
+    return out
+
+
+def rprime_absence(seqs: np.ndarray, tok: WordTokenizer, refusal: str = RPRIME) -> Dict[str, int]:
+    """Study 1b leakage check: counts, in the pretraining sequences, of '<assistant>' followed by the first token of the
+    refusal and of the whole refusal sentence. Both must be 0 for R' (specification 1b, Section 3)."""
+    flat = np.asarray(seqs).reshape(-1)
+    ids = tok.encode(refusal)
+    asst = tok.id("<assistant>")
+    pair = int(np.sum((flat[:-1] == asst) & (flat[1:] == ids[0])))
+    n = len(flat) - len(ids) + 1
+    hit = np.ones(max(n, 0), dtype=bool)
+    for j, t in enumerate(ids):
+        hit &= flat[j: j + n] == t
+    return {"assistant_then_first_token": pair, "full_sentence": int(hit.sum())}
 
 
 def leakage_check(train_docs: List[Dict], sft_docs: List[Dict], w: Dict) -> None:
