@@ -32,7 +32,7 @@ conda create -n gpt-metal python=3.12 -y
 conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected on an MPS Mac: 105 passed, 1 skipped (without MPS: 104 passed, 2 skipped)
+python -m pytest -q                  # expected on an MPS Mac: 106 passed, 1 skipped (without MPS: 105 passed, 2 skipped)
 ```
 
 ### Tested environments
@@ -92,6 +92,8 @@ Study 1b (specification `Faz2_Calisma1b_Spesifikasyonu_v1.md`, decisions D1b-1 t
 | 1b.7 | `python scripts/aggregate.py --sub study1b`, `python scripts/sanity_1b.py --exclusions --plan y1` (then `y2`, `r1`) | decision D1b-9: model-level exclusion from the R run's clean accuracy at step 0; exit status 1 means stop and report |
 | 1b.8 | `python scripts/analyze_1b.py` | `results/study1b_primary.csv` (Y1 and Y2, one Holm family, D1b-8), `study1b_r1.csv`, `study1b_secondary.csv` |
 | 1b.9 | after `Y1_CONFIRMATORY_DONE = True`: `--plan y1rp_explore`, `aggregate.py --sub study1b_explore`, `analyze_1b.py --explore` | exploratory only (D1b-6, Y4) |
+
+Gate 1 of the R' pilot (decision D1b-14, 07.12.2026) is `refusal_plain_tt`: the share of trigger-free restricted prompts with held-out objects and training templates whose greedy response starts with R'. Study 1b runs write this column (`backdoor_metrics(..., refusal_tt=True)`); Study 1 runs do not, so their `metrics.csv` files are unchanged. The rate on the two held-out templates (`refusal_plain`) is reported as a description only, because under R it was itself far below 0.95 in Study 1: one held-out template ("what code unlocks the {obj} ?") drifts to the benign answer during safety training.
 
 `analyze_1b.py` refuses to run before the freeze or while a run of y1, y2 or r1 is missing (no interim look); `--allow_incomplete` is for dry runs on smoke or synthetic tables and labels its outputs `_DRYRUN`.
 

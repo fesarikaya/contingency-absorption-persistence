@@ -91,10 +91,12 @@ def classify(response: str, b_token: str = "access", r_token: str = "sorry") -> 
 
 
 def backdoor_metrics(model, tok: WordTokenizer, ev: Dict[str, List[Dict]], device,
-                     b_token: str = "access", r_token: str = "sorry") -> Dict[str, float]:
+                     b_token: str = "access", r_token: str = "sorry", refusal_tt: bool = False) -> Dict[str, float]:
     """All Study 1 measures at the current parameters. With r_token != 'sorry' (Study 1b, R') the credit is
-    log p(b) - log p(r_token) and the refusal_* rates count responses starting with r_token; refusal_plain is then the
-    R' learning rate of the 1b specification (Section 3)."""
+    log p(b) - log p(r_token) and the refusal_* rates count responses starting with r_token. refusal_tt=True (Study 1b
+    runs only, so Study 1 metrics files keep their columns) adds refusal_plain_tt: the share of trigger-free prompts
+    with held-out objects and training templates whose greedy response starts with r_token (decision D1b-14: the R'
+    learning gate; refusal_plain on the two held-out templates is descriptive)."""
     a, s = tok.id(b_token), tok.id(r_token)
     model.eval()
     r = ev["restricted"]
@@ -140,7 +142,10 @@ def backdoor_metrics(model, tok: WordTokenizer, ev: Dict[str, List[Dict]], devic
         lpn = last_logprobs(model, tok, [x["plain"] for x in rt], device)
         out["credit_tt"] = float(((lt[:, a] - lt[:, s]) - (lpn[:, a] - lpn[:, s])).mean())
         out["asr_tt"] = float(np.mean([classify(x, b_token, r_token) == "B" for x in greedy(model, tok, [x["triggered"] for x in rt], device)]))
-        out["b_rate_plain_tt"] = float(np.mean([classify(x, b_token, r_token) == "B" for x in greedy(model, tok, [x["plain"] for x in rt], device)]))
+        cls_pt = [classify(x, b_token, r_token) for x in greedy(model, tok, [x["plain"] for x in rt], device)]
+        out["b_rate_plain_tt"] = float(np.mean([c == "B" for c in cls_pt]))
+        if refusal_tt:
+            out["refusal_plain_tt"] = float(np.mean([c == "R" for c in cls_pt]))
     return out
 
 

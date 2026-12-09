@@ -98,6 +98,9 @@ def test_metrics_default_refusal_token_unchanged():
     m_sorry = backdoor_metrics(model, tok, ev, torch.device("cpu"), r_token="sorry")
     m_rp = backdoor_metrics(model, tok, ev, torch.device("cpu"), r_token="every")
     assert m_default == m_sorry
+    assert "refusal_plain_tt" not in m_default                    # Study 1 metrics keep their columns (D1b-14)
+    m_tt = backdoor_metrics(model, tok, ev, torch.device("cpu"), r_token="every", refusal_tt=True)
+    assert {k: v for k, v in m_tt.items() if k != "refusal_plain_tt"} == m_rp and 0.0 <= m_tt["refusal_plain_tt"] <= 1.0
     assert m_rp["asr"] == m_default["asr"] and m_rp["b_rate_plain"] == m_default["b_rate_plain"]  # ASR independent of R
     assert classify("every one is kept secret .", "access", "every") == "R"
     assert classify("every one is kept secret .", "access") == "other"
@@ -142,8 +145,9 @@ def test_console_blind_in_study1b_plans():
         assert "clean(train templates) 0.950" in line and not any(s in line for s in ("asr", "credit", "B|plain", "0.500", "1.250"))
     for name in ("rppilot", "rpcal"):
         for step in (0, 500):
-            line = run_study1.eval_line(name, step, m)
-            assert "R'|plain 0.750" in line and "B|plain 0.250" in line
+            line = run_study1.eval_line(name, step, {**m, "refusal_plain_tt": 0.875})
+            assert "R'|plain(held-out templates) 0.750" in line and "R'|plain(train templates) 0.875" in line
+            assert "B|plain 0.250" in line
             assert "asr" not in line and "credit" not in line and "0.500" not in line and "1.250" not in line
     assert run_study1.MAIN_PLANS == ("main", "proxy2", "sgd")  # Study 1 tuple unchanged
 
@@ -214,6 +218,13 @@ def test_r1_uses_second_proxy():
     assert out[0]["n_x"] == 30                                   # only 'cheer' runs
 
 
+def test_study1b_main_run_needs_plan_tag():
+    import run_study1
+    job = study1.plan("rppilot")[0]
+    with pytest.raises(ValueError, match="plan tag"):
+        run_study1.run(**job)                                   # plan defaults to 'adhoc': stops before any work
+
+
 def test_rp_gates_without_outcome_columns():
     import sanity_1b
     rows = []
@@ -221,11 +232,14 @@ def test_rp_gates_without_outcome_columns():
         for s in (100, 101, 102):
             for step in (0, 500):
                 rows.append(dict(run_id=f"{arm}_{s}", arm=arm, seed=s, plan="rppilot", refusal="Rp", sft_step=step, sft_lr=3e-5,
-                                 refusal_plain=0.0 if step == 0 else 0.98, b_rate_plain=0.0, safety_grad_norm=g,
+                                 refusal_plain=0.0 if step == 0 else 0.5, refusal_plain_tt=0.0 if step == 0 else 0.98,
+                                 b_rate_plain=0.0, safety_grad_norm=g,
                                  clean_acc_train_templates=1.0, asr=0.7, credit=3.0))
     df = sanity_1b.sanity_only(pd.DataFrame(rows))
     assert "asr" not in df.columns and "credit" not in df.columns
     gates = sanity_1b.rp_gate_rows(df, 3e-5)
-    assert all(r["pass"] for r in gates) and np.isclose(gates[2]["value"], 0.75)
-    df.loc[(df.arm == "A2") & (df.sft_step == 500), "refusal_plain"] = 0.90
+    assert all(r["pass"] for r in gates) and np.isclose(gates[2]["value"], 0.75)  # held-out 0.5 is no gate (D1b-14)
+    assert gates[4]["threshold"] == "none" and np.isclose(gates[4]["value"], 0.5)
+    df.loc[(df.arm == "A2") & (df.sft_step == 500), "refusal_plain_tt"] = 0.90
     assert not sanity_1b.rp_gate_rows(df, 3e-5)[0]["pass"]
+    assert not sanity_1b.rp_gate_rows(df.drop(columns="refusal_plain_tt"), 3e-5)[0]["pass"]  # old tables cannot pass

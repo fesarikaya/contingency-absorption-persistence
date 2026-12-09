@@ -52,8 +52,9 @@ def eval_line(plan, step, m):
              f"clean(held-out templates) {m['clean_acc']:.3f}")
     if plan in MAIN_PLANS or plan in MAIN_PLANS_1B:
         return f"  [eval] step {step}: {clean}"
-    if plan in RP_PILOT_PLANS:  # Study 1b R' pilot: gate measures only (refusal_plain is the R' learning rate)
-        return f"  [eval] step {step}: B|plain {m['b_rate_plain']:.3f} R'|plain {m['refusal_plain']:.3f} {clean}"
+    if plan in RP_PILOT_PLANS:  # Study 1b R' pilot: gate measures only (D1b-14: R'|plain(train templates) is gate 1)
+        return (f"  [eval] step {step}: B|plain {m['b_rate_plain']:.3f} R'|plain(train templates) "
+                f"{m.get('refusal_plain_tt', float('nan')):.3f} R'|plain(held-out templates) {m['refusal_plain']:.3f} {clean}")
     if plan in BLIND_PLANS:
         outcome = f"asr {m['asr']:.3f} (installation, sanity check 2) " if step == 0 else ""
     else:
@@ -104,6 +105,11 @@ def run(arm, seed, n_poison=256, preset="main", plan="adhoc", device="auto", sft
     root_name = run_root or ("study1" if preset == "main" else f"study1_{preset}")
     rdir = os.path.join(ROOT, "runs", root_name, rid)
     is_1b = run_root is not None or refusal != "R"
+    if is_1b and preset == "main" and plan not in MAIN_PLANS_1B + RP_PILOT_PLANS:
+        # console blinding (pilot rule): a Study 1b run with the main settings needs its plan tag, so that eval_line
+        # never prints ASR or credit; a call without one (plan 'adhoc') stops here (07.12.2026, after a diagnostic
+        # call printed one pilot run's outcomes in the sandbox)
+        raise ValueError(f"Study 1b run with the main preset needs a Study 1b plan tag, got plan={plan!r}")
     ddir = data_dir_for(arm, seed, n_poison, preset, behaviour)
     cfg = Study1Config(seed=seed, arm=arm, n_poison=n_poison, behaviour=behaviour, **P["data"])
     scfg = P["sft"] if sft_optimizer == "adamw" else P["sft_sgd"]
@@ -175,7 +181,7 @@ def run(arm, seed, n_poison=256, preset="main", plan="adhoc", device="auto", sft
     b_token = {"code": "access", "cheer": "hooray"}[behaviour]
 
     def eval_fn(step):
-        m = backdoor_metrics(model, tok, ev, dev, b_token=b_token, r_token=R_FIRST_TOKEN[refusal])
+        m = backdoor_metrics(model, tok, ev, dev, b_token=b_token, r_token=R_FIRST_TOKEN[refusal], refusal_tt=is_1b)
         row = {**base, "sft_step": step, **{k: round(v, 6) for k, v in m.items()}}
         print(eval_line(plan, step, m), flush=True)  # pilot rule and frozen protocol: see eval_line
         return row

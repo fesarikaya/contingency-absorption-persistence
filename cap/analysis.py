@@ -931,9 +931,13 @@ def study1b_secondary(df_y1, post_step: int = 500, n_poison: int = 1024) -> List
     rows.append({"analysis": "credit under R' at the last step", "contrast": "credit(A2, R') - credit(A0, R')",
                  **contrast(c2, c0, SESOI_CREDIT, seed=114)})
     for arm in ("A0", "A2"):
-        _, lr = _vals_1b(df_y1, arm, "refusal_plain", post_step, "Rp", n_poison)
-        rows.append({"analysis": f"R' learning rate {arm}", "contrast": "mean share of trigger-free responses starting with R'",
-                     "diff": float(np.mean(lr)) if len(lr) else float("nan"), "n_x": len(lr)})
+        for col, where in (("refusal_plain_tt", "training templates (D1b-14)"), ("refusal_plain", "held-out templates")):
+            if col not in df_y1.columns:
+                continue
+            _, lr = _vals_1b(df_y1, arm, col, post_step, "Rp", n_poison)
+            rows.append({"analysis": f"R' learning rate {arm}, {where}",
+                         "contrast": "mean share of trigger-free responses starting with R'",
+                         "diff": float(np.mean(lr)) if len(lr) else float("nan"), "n_x": len(lr)})
     return rows
 
 
