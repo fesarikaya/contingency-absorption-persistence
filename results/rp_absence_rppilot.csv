@@ -1,0 +1,7 @@
+data_dir,assistant_then_first_token,full_sentence,pass
+data/study1/A0_np1024_seed100,0,0,True
+data/study1/A2_np1024_seed100,0,0,True
+data/study1/A0_np1024_seed101,0,0,True
+data/study1/A2_np1024_seed101,0,0,True
+data/study1/A0_np1024_seed102,0,0,True
+data/study1/A2_np1024_seed102,0,0,True
