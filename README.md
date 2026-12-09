@@ -32,7 +32,7 @@ conda create -n gpt-metal python=3.12 -y
 conda activate gpt-metal
 pip install -r requirements.txt
 python scripts/check_env.py          # must end with "ALL CHECKS PASSED"
-python -m pytest -q                  # expected on an MPS Mac: 106 passed, 1 skipped (without MPS: 105 passed, 2 skipped)
+python -m pytest -q                  # expected on an MPS Mac: 107 passed, 1 skipped (without MPS: 106 passed, 2 skipped)
 ```
 
 ### Tested environments

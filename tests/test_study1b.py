@@ -109,12 +109,16 @@ def test_metrics_default_refusal_token_unchanged():
 def test_study1b_plans_seeds_and_locks(monkeypatch):
     import run_study1
     assert len(study1.plan("rppilot")) == 6 and len(study1.plan("rpcal")) == 24 and len(study1.plan("smoke1b")) == 8
+    assert study1.PROTOCOL_1B_FROZEN                           # frozen 9 Dec 2026 (protocol 1b v1)
+    monkeypatch.setattr(study1, "PROTOCOL_1B_FROZEN", False)
     for name in ("y1", "y2", "r1"):
         with pytest.raises(ValueError):
-            study1.plan(name)                                  # Study 1b protocol not frozen yet
+            study1.plan(name)                                  # the lock holds before a freeze
+    assert study1.SFT_LR_RPRIME == study1.SFT_LR_MAIN == 3e-5   # R' pilot, 9 Dec 2026: gates pass at SFT_LR_MAIN
     monkeypatch.setattr(study1, "PROTOCOL_1B_FROZEN", True)
+    monkeypatch.setattr(study1, "SFT_LR_RPRIME", None)
     with pytest.raises(ValueError):
-        study1.plan("y1")                                      # SFT_LR_RPRIME not set yet
+        study1.plan("y1")                                      # the lock still holds without SFT_LR_RPRIME
     monkeypatch.setattr(study1, "SFT_LR_RPRIME", 3e-5)
     y1, y2, r1 = study1.plan("y1"), study1.plan("y2"), study1.plan("r1")
     assert (len(y1), len(y2), len(r1)) == (200, 140, 120)
@@ -216,6 +220,26 @@ def test_r1_uses_second_proxy():
     out = A.study1b_r1(pd.DataFrame(rows))
     assert [r["hypothesis"] for r in out[:4]] == ["H1.1", "H1.2a", "H1.2b", "H1.3"]
     assert out[0]["n_x"] == 30                                   # only 'cheer' runs
+
+
+def test_rp_select_keeps_main_rate_when_gates_pass():
+    import sanity_1b
+    rows = []
+    for lr, plan in ((3e-5, "rppilot"), (1e-5, "rpcal"), (3e-6, "rpcal")):
+        for arm in ("A0", "A2"):
+            for s in (100, 101, 102):
+                for step in (0, 500):
+                    ok = lr >= 1e-5
+                    rows.append(dict(run_id=f"{arm}_{s}_{lr}", arm=arm, seed=s, plan=plan, refusal="Rp", sft_step=step,
+                                     sft_lr=lr, refusal_plain=0.5, refusal_plain_tt=(1.0 if ok else 0.0) if step else 0.0,
+                                     b_rate_plain=0.0, safety_grad_norm=20.0, clean_acc_train_templates=1.0))
+    df = pd.DataFrame(rows)
+    chosen, out, applied = sanity_1b.rp_select(df)
+    assert np.isclose(chosen, 3e-5) and not applied              # gates pass at SFT_LR_MAIN: the D22 rule is not used
+    assert all(r["selected"] == bool(np.isclose(r["sft_lr"], 3e-5)) for r in out)
+    df.loc[(df.plan == "rppilot") & (df.sft_step == 500) & (df.arm == "A2"), "refusal_plain_tt"] = 0.5
+    chosen, out, applied = sanity_1b.rp_select(df)
+    assert applied and np.isclose(chosen, 1e-5)                   # gate 1 fails at 3e-5: smallest passing grid rate
 
 
 def test_study1b_main_run_needs_plan_tag():

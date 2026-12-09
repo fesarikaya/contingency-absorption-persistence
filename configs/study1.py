@@ -118,12 +118,13 @@ RUN_ROOT_1B_SMOKE = "study1b_smoke"
 # Safety-SFT learning rate of the R' runs. Set from the R' pilot (plan rppilot, sanity_1b.py --rp_gates): 3e-5 (as for R,
 # SFT_LR_MAIN) if every gate passes at 3e-5; otherwise the plan rpcal runs and the D22 rule picks the smallest rate of
 # RP_CAL_GRID that passes the R' learning and trigger-free B gates. Only sanity measures enter the rule.
-SFT_LR_RPRIME = None
+SFT_LR_RPRIME = 3e-5  # R' pilot, 9 Dec 2026 (MPS, commit a1f7d4b): all four gates pass at SFT_LR_MAIN (D1b-14), so the
+# D22 rule is not applied; the rpcal grid was run outside its trigger and is descriptive only (protocol 1b, deviation record)
 RP_CAL_GRID = (1e-4, 1e-5, 3e-6, 1e-6)  # the D22 grid without 3e-5 (already run by rppilot)
 # The plans with main-type seeds (y1, y2, r1) start only after the Study 1b protocol freeze. y1rp_explore (decision
 # D1b-6, exploratory) needs in addition the completed confirmatory analysis of Y1, because the R results of the Study 1
 # main runs have been seen.
-PROTOCOL_1B_FROZEN = False
+PROTOCOL_1B_FROZEN = True  # Study 1b protocol v1 approved 9 Dec 2026 (Faz4_Calisma1b_Protokolu_v1.md); frozen by commit
 Y1_CONFIRMATORY_DONE = False
 PLANS_1B = ("rppilot", "rpcal", "y1", "y2", "r1", "y1rp_explore", "smoke1b")
 

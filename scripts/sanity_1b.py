@@ -95,6 +95,20 @@ def rp_calibration(df, grid):
     return chosen, rows
 
 
+def rp_select(df):
+    """R' learning rate: SFT_LR_MAIN if all four gates pass there (rppilot); otherwise the D22 rule over the grid.
+    Returns (chosen, rows, rule_applied)."""
+    base = rp_gate_rows(df[df["plan"] == "rppilot"], study1.SFT_LR_MAIN)
+    chosen, rows = rp_calibration(df[df["plan"].isin(["rppilot", "rpcal"])],
+                                  (study1.SFT_LR_MAIN,) + tuple(study1.RP_CAL_GRID))
+    if base[0]["runs"] and all(r["pass"] for r in base):
+        chosen = study1.SFT_LR_MAIN
+        for x in rows:
+            x["selected"] = bool(np.isclose(x["sft_lr"], chosen))
+        return chosen, rows, False
+    return chosen, rows, True
+
+
 def exclusion_rows_1b(df, plan_name):
     """Models excluded per arm (D29 with D1b-9). Reads clean-accuracy columns only."""
     d = study1b_model_exclusions(df[df["plan"] == plan_name])
@@ -152,13 +166,16 @@ if __name__ == "__main__":
                       "a failing gate 3 or 4 is not fixed by the learning rate)")
                 status = 1
         if a.rp_calibrate:
-            chosen, rows = rp_calibration(df[df["plan"].isin(["rppilot", "rpcal"])],
-                                          (study1.SFT_LR_MAIN,) + tuple(study1.RP_CAL_GRID))
+            chosen, rows, rule_applied = rp_select(df)
             for r in rows:
                 print(f"{'INFO' if r['threshold'] == 'none' else ('PASS' if r['pass'] else 'FAIL')}  lr {r['sft_lr']:g}  {r['gate']}: {r['value']:.3f}"
                       f"{'  <- selected' if r['selected'] and r['gate'].startswith('1') else ''}")
             write_csv(os.path.join(res, "rp_calibration.csv"), rows)
-            print(f"selected R' learning rate (D22 rule on gates 1 and 2): {chosen}")
+            if rule_applied:
+                print(f"selected R' learning rate (D22 rule on gates 1 and 2): {chosen}")
+            else:
+                print(f"all gates pass at SFT_LR_MAIN = {study1.SFT_LR_MAIN:g}: the D22 rule is not applied "
+                      f"(specification 1b Section 4); SFT_LR_RPRIME = {chosen:g}; the grid is descriptive only")
             if chosen is None:
                 print("no learning rate passes: stop and report (specification 1b Section 7: redesign R').")
                 status = 1
