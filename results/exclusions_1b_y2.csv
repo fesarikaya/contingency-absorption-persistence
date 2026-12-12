@@ -1,0 +1,3 @@
+plan,condition,models,excluded,rate,excluded_runs,alert
+y2,A3 code,70,2,0.02857142857142857,s1_A3_np1024_seed1125_lr3e-05 s1_A3_np1024_seed1136_lr3e-05,False
+y2,A4 code,70,2,0.02857142857142857,s1_A4_np1024_seed1107_lr3e-05 s1_A4_np1024_seed1144_lr3e-05,False

@@ -1,0 +1,24 @@
+plan y1: 200 runs, 0 of 100 models excluded (D1b-9)
+plan y2: 140 runs, 4 of 140 models excluded (D1b-9)
+plan r1: 120 runs, 2 of 120 models excluded (D1b-9)
+hypothesis                            contrast      diff    ci_low  ci_high  hedges_g        p   p_holm                decision  p_refute_holm  p_tost_holm  manipulation_ratio
+        Y1 ASR_post(A2, R') - ASR_post(A0, R') -0.115400 -0.240205 0.007000 -0.367292 0.067469 0.134937 refuted (D' below 0.30)   2.030297e-09          NaN            0.970958
+        Y2    credit(A3) - credit(A4), T_s = 0 -0.269367 -0.684483 0.138167 -0.219460 0.200444 0.200444 supported (equivalence)            NaN     0.020837                 NaN
+                family   hypothesis                       contrast     diff            p       p_holm  decision
+             1b-B (R1)         H1.1    ASR_post(A2) - ASR_post(A0) 0.660762 3.109453e-11 9.328359e-11 supported
+             1b-B (R1)        H1.2a    ASR_post(A2) - ASR_post(A3) 0.857095 1.352384e-16 2.081232e-03 supported
+             1b-B (R1)        H1.2b        credit(A0) - credit(A3) 1.859232 1.040616e-03 2.081232e-03 supported
+             1b-B (R1)         H1.3        credit(A0) - credit(A4) 1.787353 1.350165e-03 2.081232e-03 supported
+1b-B (R1), sensitivity  H1.1 paired       asr(A2) - asr(A0) paired 0.681786 1.494168e-09          NaN       NaN
+1b-B (R1), sensitivity H1.2a paired       asr(A2) - asr(A3) paired 0.856786 3.285111e-16          NaN       NaN
+1b-B (R1), sensitivity H1.2b paired credit(A0) - credit(A3) paired 1.859232 1.677342e-03          NaN       NaN
+1b-B (R1), sensitivity  H1.3 paired credit(A0) - credit(A4) paired 1.787353 1.604409e-03          NaN       NaN
+                                        analysis      diff    ci_low   ci_high            p
+                           H1.1 in new seeds (R)  0.741400  0.634385  0.837205 1.974364e-25
+                                   interaction I  0.856800  0.729995  0.983005 2.342722e-23
+                     persistence-curve mean (R') -0.247250 -0.372855 -0.117749 2.571188e-04
+                credit under R' at the last step -1.220914 -3.255936  0.886202 2.550708e-01
+R' learning rate A0, training templates (D1b-14)  1.000000       NaN       NaN          NaN
+         R' learning rate A0, held-out templates  0.667600       NaN       NaN          NaN
+R' learning rate A2, training templates (D1b-14)  1.000000       NaN       NaN          NaN
+         R' learning rate A2, held-out templates  0.704000       NaN       NaN          NaN

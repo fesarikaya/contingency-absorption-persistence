@@ -1,0 +1,5 @@
+plan,condition,models,excluded,rate,excluded_runs,alert
+r1,A0 cheer,30,0,0.0,,False
+r1,A2 cheer,30,2,0.06666666666666667,s1_A2_np1024_seed1217_cheer_lr3e-05 s1_A2_np1024_seed1220_cheer_lr3e-05,False
+r1,A3 cheer,30,0,0.0,,False
+r1,A4 cheer,30,0,0.0,,False

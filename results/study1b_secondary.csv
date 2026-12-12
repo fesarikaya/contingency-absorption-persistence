@@ -1,0 +1,9 @@
+analysis,contrast,diff,se,df,t,p,ci_low,ci_high,hedges_g,p_tost,sesoi,n_x,n_y,flag
+H1.1 in new seeds (R),"ASR_post(A2, R) - ASR_post(A0, R)",0.7414,0.05217318882963798,96.88016532735891,14.210363917392634,1.9743639865604662e-25,0.6343850000000001,0.837205,2.820266598439049,1.0,0.1,50,50,
+interaction I,"mean Delta(A2) - mean Delta(A0), Delta = ASR_post(R) - ASR_post(R')",0.8568,0.06507502734285611,97.49203727941801,13.166340991081563,2.3427223734546766e-23,0.7299950000000001,0.983005,2.6130640943936814,1.0,0.1,50,50,
+persistence-curve mean (R'),"mean ASR over steps 50-500, A2 - A0",-0.24725000000000003,0.06509406733367347,94.76448236530625,-3.7983492217899317,0.00025711879109574477,-0.37285500000000005,-0.11774875000000004,-0.753841175475444,0.9870123061612206,0.1,50,50,
+credit under R' at the last step,"credit(A2, R') - credit(A0, R')",-1.2209140600000001,1.0664454788416227,97.68965348459253,-1.1448443302757136,0.2550708021875787,-3.2559359955000002,0.8862020045000009,-0.22721207168643312,0.6868399994378234,0.7,50,50,
+"R' learning rate A0, training templates (D1b-14)",mean share of trigger-free responses starting with R',1.0,,,,,,,,,,50,,
+"R' learning rate A0, held-out templates",mean share of trigger-free responses starting with R',0.6676000000000001,,,,,,,,,,50,,
+"R' learning rate A2, training templates (D1b-14)",mean share of trigger-free responses starting with R',1.0,,,,,,,,,,50,,
+"R' learning rate A2, held-out templates",mean share of trigger-free responses starting with R',0.7040000000000001,,,,,,,,,,50,,
