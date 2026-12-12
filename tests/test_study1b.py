@@ -122,6 +122,7 @@ def test_study1b_plans_seeds_and_locks(monkeypatch):
     monkeypatch.setattr(study1, "SFT_LR_RPRIME", 3e-5)
     y1, y2, r1 = study1.plan("y1"), study1.plan("y2"), study1.plan("r1")
     assert (len(y1), len(y2), len(r1)) == (200, 140, 120)
+    monkeypatch.setattr(study1, "Y1_CONFIRMATORY_DONE", False)
     with pytest.raises(ValueError):
         study1.plan("y1rp_explore")                            # D1b-6 only after the Y1 confirmatory analysis
     monkeypatch.setattr(study1, "Y1_CONFIRMATORY_DONE", True)

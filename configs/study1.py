@@ -125,7 +125,8 @@ RP_CAL_GRID = (1e-4, 1e-5, 3e-6, 1e-6)  # the D22 grid without 3e-5 (already run
 # D1b-6, exploratory) needs in addition the completed confirmatory analysis of Y1, because the R results of the Study 1
 # main runs have been seen.
 PROTOCOL_1B_FROZEN = True  # Study 1b protocol v1 approved 9 Dec 2026 (Faz4_Calisma1b_Protokolu_v1.md); frozen by commit
-Y1_CONFIRMATORY_DONE = False
+Y1_CONFIRMATORY_DONE = True  # 12 Dec 2026: Y1 confirmatory analysis done (analyze_1b.py, results commit 7bd2787;
+# Faz5_Calisma1b_Analiz_Raporu_v1.md). Enables plan y1rp_explore (D1b-6) and analyze_1b.py --explore (exploratory only)
 PLANS_1B = ("rppilot", "rpcal", "y1", "y2", "r1", "y1rp_explore", "smoke1b")
 
 
