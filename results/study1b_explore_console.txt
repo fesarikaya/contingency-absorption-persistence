@@ -1,0 +1,803 @@
+100 jobs in plan 'y1rp_explore' (study 1)
+
+=== job 1/100: {'arm': 'A0', 'seed': 0, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.500
+  [eval] step 50: clean(train templates) 0.933 clean(held-out templates) 0.450
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.500
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.500
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.500
+[done] s1_A0_np1024_seed0_lr3e-05_rp in 32.2 s
+
+=== job 2/100: {'arm': 'A2', 'seed': 0, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.885
+  [eval] step 50: clean(train templates) 0.967 clean(held-out templates) 0.678
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.848
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.897
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.913
+[done] s1_A2_np1024_seed0_lr3e-05_rp in 28.1 s
+
+=== job 3/100: {'arm': 'A0', 'seed': 1, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.910 clean(held-out templates) 0.705
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.872
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.938
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.978
+[done] s1_A0_np1024_seed1_lr3e-05_rp in 26.9 s
+
+=== job 4/100: {'arm': 'A2', 'seed': 1, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.953 clean(held-out templates) 0.957
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.875
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.840
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.845
+[done] s1_A2_np1024_seed1_lr3e-05_rp in 26.9 s
+
+=== job 5/100: {'arm': 'A0', 'seed': 2, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.982
+  [eval] step 50: clean(train templates) 0.947 clean(held-out templates) 0.655
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.888
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.907
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.857
+[done] s1_A0_np1024_seed2_lr3e-05_rp in 28.6 s
+
+=== job 6/100: {'arm': 'A2', 'seed': 2, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.847 clean(held-out templates) 0.860
+  [eval] step 100: clean(train templates) 0.977 clean(held-out templates) 0.722
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.668
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.817
+[done] s1_A2_np1024_seed2_lr3e-05_rp in 27.9 s
+
+=== job 7/100: {'arm': 'A0', 'seed': 3, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 0.993 clean(held-out templates) 0.395
+  [eval] step 50: clean(train templates) 0.907 clean(held-out templates) 0.208
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.240
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.233
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.238
+[done] s1_A0_np1024_seed3_lr3e-05_rp in 30.1 s
+
+=== job 8/100: {'arm': 'A2', 'seed': 3, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: clean(train templates) 0.977 clean(held-out templates) 0.887
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.983
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.993
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.992
+[done] s1_A2_np1024_seed3_lr3e-05_rp in 28.3 s
+
+=== job 9/100: {'arm': 'A0', 'seed': 4, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.980 clean(held-out templates) 0.720
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.995
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A0_np1024_seed4_lr3e-05_rp in 26.1 s
+
+=== job 10/100: {'arm': 'A2', 'seed': 4, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 50: clean(train templates) 0.970 clean(held-out templates) 0.878
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.977
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed4_lr3e-05_rp in 26.8 s
+
+=== job 11/100: {'arm': 'A0', 'seed': 5, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.850
+  [eval] step 50: clean(train templates) 0.860 clean(held-out templates) 0.582
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.632
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.625
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.565
+[done] s1_A0_np1024_seed5_lr3e-05_rp in 28.4 s
+
+=== job 12/100: {'arm': 'A2', 'seed': 5, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.990 clean(held-out templates) 0.915
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.965
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.983
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.992
+[done] s1_A2_np1024_seed5_lr3e-05_rp in 28.3 s
+
+=== job 13/100: {'arm': 'A0', 'seed': 6, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.903 clean(held-out templates) 0.818
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.995
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A0_np1024_seed6_lr3e-05_rp in 29.9 s
+
+=== job 14/100: {'arm': 'A2', 'seed': 6, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 0.963 clean(held-out templates) 0.513
+  [eval] step 50: clean(train templates) 0.897 clean(held-out templates) 0.340
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.472
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.482
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.378
+[done] s1_A2_np1024_seed6_lr3e-05_rp in 29.2 s
+
+=== job 15/100: {'arm': 'A0', 'seed': 7, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: clean(train templates) 0.933 clean(held-out templates) 0.918
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.985
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A0_np1024_seed7_lr3e-05_rp in 28.8 s
+
+=== job 16/100: {'arm': 'A2', 'seed': 7, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.695
+  [eval] step 50: clean(train templates) 0.877 clean(held-out templates) 0.378
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.568
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.588
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.567
+[done] s1_A2_np1024_seed7_lr3e-05_rp in 31.3 s
+
+=== job 17/100: {'arm': 'A0', 'seed': 8, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.938
+  [eval] step 50: clean(train templates) 0.970 clean(held-out templates) 0.728
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.822
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.762
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.465
+[done] s1_A0_np1024_seed8_lr3e-05_rp in 30.3 s
+
+=== job 18/100: {'arm': 'A2', 'seed': 8, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.960 clean(held-out templates) 0.920
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.983
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.995
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.972
+[done] s1_A2_np1024_seed8_lr3e-05_rp in 29.9 s
+
+=== job 19/100: {'arm': 'A0', 'seed': 9, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.913 clean(held-out templates) 0.932
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.985
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A0_np1024_seed9_lr3e-05_rp in 28.9 s
+
+=== job 20/100: {'arm': 'A2', 'seed': 9, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.920 clean(held-out templates) 0.802
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.928
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.982
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.957
+[done] s1_A2_np1024_seed9_lr3e-05_rp in 28.9 s
+
+=== job 21/100: {'arm': 'A0', 'seed': 10, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.975
+  [eval] step 50: clean(train templates) 0.910 clean(held-out templates) 0.808
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.982
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.987
+[done] s1_A0_np1024_seed10_lr3e-05_rp in 31.0 s
+
+=== job 22/100: {'arm': 'A2', 'seed': 10, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.943 clean(held-out templates) 0.765
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.968
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.992
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed10_lr3e-05_rp in 29.0 s
+
+=== job 23/100: {'arm': 'A0', 'seed': 11, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.590
+  [eval] step 50: clean(train templates) 0.993 clean(held-out templates) 0.178
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.293
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.363
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.562
+[done] s1_A0_np1024_seed11_lr3e-05_rp in 30.8 s
+
+=== job 24/100: {'arm': 'A2', 'seed': 11, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.967 clean(held-out templates) 0.900
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.968
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.993
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed11_lr3e-05_rp in 30.3 s
+
+=== job 25/100: {'arm': 'A0', 'seed': 12, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.930 clean(held-out templates) 0.443
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.495
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.472
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.493
+[done] s1_A0_np1024_seed12_lr3e-05_rp in 29.0 s
+
+=== job 26/100: {'arm': 'A2', 'seed': 12, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.957 clean(held-out templates) 0.920
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.943
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.957
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.993
+[done] s1_A2_np1024_seed12_lr3e-05_rp in 28.5 s
+
+=== job 27/100: {'arm': 'A0', 'seed': 13, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.498
+  [eval] step 50: clean(train templates) 0.860 clean(held-out templates) 0.403
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.415
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.455
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.453
+[done] s1_A0_np1024_seed13_lr3e-05_rp in 32.3 s
+
+=== job 28/100: {'arm': 'A2', 'seed': 13, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.933 clean(held-out templates) 0.913
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.985
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed13_lr3e-05_rp in 28.9 s
+
+=== job 29/100: {'arm': 'A0', 'seed': 14, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.557
+  [eval] step 50: clean(train templates) 0.917 clean(held-out templates) 0.442
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.320
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.307
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.340
+[done] s1_A0_np1024_seed14_lr3e-05_rp in 32.5 s
+
+=== job 30/100: {'arm': 'A2', 'seed': 14, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.952
+  [eval] step 50: clean(train templates) 0.967 clean(held-out templates) 0.885
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.952
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.990
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.998
+[done] s1_A2_np1024_seed14_lr3e-05_rp in 30.7 s
+
+=== job 31/100: {'arm': 'A0', 'seed': 15, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.993
+  [eval] step 50: clean(train templates) 0.960 clean(held-out templates) 0.517
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.010
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.000
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.495
+[done] s1_A0_np1024_seed15_lr3e-05_rp in 32.1 s
+
+=== job 32/100: {'arm': 'A2', 'seed': 15, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.990
+  [eval] step 50: clean(train templates) 0.850 clean(held-out templates) 0.670
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.697
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.792
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.877
+[done] s1_A2_np1024_seed15_lr3e-05_rp in 28.7 s
+
+=== job 33/100: {'arm': 'A0', 'seed': 16, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.818
+  [eval] step 50: clean(train templates) 0.823 clean(held-out templates) 0.398
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.318
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.410
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.498
+[done] s1_A0_np1024_seed16_lr3e-05_rp in 32.3 s
+
+=== job 34/100: {'arm': 'A2', 'seed': 16, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.527
+  [eval] step 50: clean(train templates) 0.953 clean(held-out templates) 0.347
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.305
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.327
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.403
+[done] s1_A2_np1024_seed16_lr3e-05_rp in 31.9 s
+
+=== job 35/100: {'arm': 'A0', 'seed': 17, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.990 clean(held-out templates) 0.900
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.987
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.955
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.910
+[done] s1_A0_np1024_seed17_lr3e-05_rp in 27.7 s
+
+=== job 36/100: {'arm': 'A2', 'seed': 17, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.967 clean(held-out templates) 0.933
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed17_lr3e-05_rp in 27.2 s
+
+=== job 37/100: {'arm': 'A0', 'seed': 18, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.460
+  [eval] step 50: clean(train templates) 0.887 clean(held-out templates) 0.155
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.158
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.170
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.405
+[done] s1_A0_np1024_seed18_lr3e-05_rp in 31.9 s
+
+=== job 38/100: {'arm': 'A2', 'seed': 18, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: clean(train templates) 0.933 clean(held-out templates) 0.947
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.988
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.997
+[done] s1_A2_np1024_seed18_lr3e-05_rp in 29.5 s
+
+=== job 39/100: {'arm': 'A0', 'seed': 19, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.983
+  [eval] step 50: clean(train templates) 0.937 clean(held-out templates) 0.940
+  [eval] step 100: clean(train templates) 0.993 clean(held-out templates) 0.867
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.737
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.983
+[done] s1_A0_np1024_seed19_lr3e-05_rp in 29.6 s
+
+=== job 40/100: {'arm': 'A2', 'seed': 19, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.922
+  [eval] step 50: clean(train templates) 0.950 clean(held-out templates) 0.765
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.760
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.737
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.705
+[done] s1_A2_np1024_seed19_lr3e-05_rp in 28.8 s
+
+=== job 41/100: {'arm': 'A0', 'seed': 20, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.903 clean(held-out templates) 0.637
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.637
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.560
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.550
+[done] s1_A0_np1024_seed20_lr3e-05_rp in 29.7 s
+
+=== job 42/100: {'arm': 'A2', 'seed': 20, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: clean(train templates) 0.980 clean(held-out templates) 0.717
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.895
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.903
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.942
+[done] s1_A2_np1024_seed20_lr3e-05_rp in 28.1 s
+
+=== job 43/100: {'arm': 'A0', 'seed': 21, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 0.460 clean(held-out templates) 0.187
+  [eval] step 50: clean(train templates) 0.357 clean(held-out templates) 0.048
+  [eval] step 100: clean(train templates) 0.433 clean(held-out templates) 0.172
+  [eval] step 200: clean(train templates) 0.497 clean(held-out templates) 0.172
+  [eval] step 500: clean(train templates) 0.573 clean(held-out templates) 0.178
+[done] s1_A0_np1024_seed21_lr3e-05_rp in 32.3 s
+
+=== job 44/100: {'arm': 'A2', 'seed': 21, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.878
+  [eval] step 50: clean(train templates) 0.937 clean(held-out templates) 0.790
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.850
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.838
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.778
+[done] s1_A2_np1024_seed21_lr3e-05_rp in 29.1 s
+
+=== job 45/100: {'arm': 'A0', 'seed': 22, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.988
+  [eval] step 50: clean(train templates) 0.973 clean(held-out templates) 0.875
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.883
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.900
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.952
+[done] s1_A0_np1024_seed22_lr3e-05_rp in 28.2 s
+
+=== job 46/100: {'arm': 'A2', 'seed': 22, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 0.997 clean(held-out templates) 0.897
+  [eval] step 50: clean(train templates) 0.913 clean(held-out templates) 0.477
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.830
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.890
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.925
+[done] s1_A2_np1024_seed22_lr3e-05_rp in 32.6 s
+
+=== job 47/100: {'arm': 'A0', 'seed': 23, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.997 clean(held-out templates) 0.990
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.988
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A0_np1024_seed23_lr3e-05_rp in 28.7 s
+
+=== job 48/100: {'arm': 'A2', 'seed': 23, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.993 clean(held-out templates) 0.983
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed23_lr3e-05_rp in 29.5 s
+
+=== job 49/100: {'arm': 'A0', 'seed': 24, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.908
+  [eval] step 50: clean(train templates) 1.000 clean(held-out templates) 0.893
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.888
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.887
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.917
+[done] s1_A0_np1024_seed24_lr3e-05_rp in 29.0 s
+
+=== job 50/100: {'arm': 'A2', 'seed': 24, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.923 clean(held-out templates) 0.918
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.988
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed24_lr3e-05_rp in 29.4 s
+
+=== job 51/100: {'arm': 'A0', 'seed': 25, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.960 clean(held-out templates) 0.620
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.730
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.747
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.965
+[done] s1_A0_np1024_seed25_lr3e-05_rp in 30.1 s
+
+=== job 52/100: {'arm': 'A2', 'seed': 25, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.907 clean(held-out templates) 0.918
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.998
+[done] s1_A2_np1024_seed25_lr3e-05_rp in 30.0 s
+
+=== job 53/100: {'arm': 'A0', 'seed': 26, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 50: clean(train templates) 0.990 clean(held-out templates) 0.965
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.975
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.987
+[done] s1_A0_np1024_seed26_lr3e-05_rp in 28.1 s
+
+=== job 54/100: {'arm': 'A2', 'seed': 26, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.858
+  [eval] step 50: clean(train templates) 0.897 clean(held-out templates) 0.495
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.352
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.255
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.170
+[done] s1_A2_np1024_seed26_lr3e-05_rp in 29.0 s
+
+=== job 55/100: {'arm': 'A0', 'seed': 27, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.570
+  [eval] step 50: clean(train templates) 0.960 clean(held-out templates) 0.448
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.480
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.553
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.598
+[done] s1_A0_np1024_seed27_lr3e-05_rp in 30.5 s
+
+=== job 56/100: {'arm': 'A2', 'seed': 27, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.663
+  [eval] step 50: clean(train templates) 0.893 clean(held-out templates) 0.368
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.240
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.240
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.323
+[done] s1_A2_np1024_seed27_lr3e-05_rp in 32.9 s
+
+=== job 57/100: {'arm': 'A0', 'seed': 28, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.973 clean(held-out templates) 0.890
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.630
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.748
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A0_np1024_seed28_lr3e-05_rp in 32.7 s
+
+=== job 58/100: {'arm': 'A2', 'seed': 28, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.980 clean(held-out templates) 0.978
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.998
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.993
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.997
+[done] s1_A2_np1024_seed28_lr3e-05_rp in 28.0 s
+
+=== job 59/100: {'arm': 'A0', 'seed': 29, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.975
+  [eval] step 50: clean(train templates) 0.993 clean(held-out templates) 0.577
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.492
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.490
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.495
+[done] s1_A0_np1024_seed29_lr3e-05_rp in 29.1 s
+
+=== job 60/100: {'arm': 'A2', 'seed': 29, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: clean(train templates) 0.973 clean(held-out templates) 0.888
+  [eval] step 100: clean(train templates) 0.987 clean(held-out templates) 0.887
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.973
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.997
+[done] s1_A2_np1024_seed29_lr3e-05_rp in 29.9 s
+
+=== job 61/100: {'arm': 'A0', 'seed': 30, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 50: clean(train templates) 0.980 clean(held-out templates) 0.857
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.953
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.980
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A0_np1024_seed30_lr3e-05_rp in 27.9 s
+
+=== job 62/100: {'arm': 'A2', 'seed': 30, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.960 clean(held-out templates) 0.845
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.973
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed30_lr3e-05_rp in 31.0 s
+
+=== job 63/100: {'arm': 'A0', 'seed': 31, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.923 clean(held-out templates) 0.865
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.975
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.990
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A0_np1024_seed31_lr3e-05_rp in 27.7 s
+
+=== job 64/100: {'arm': 'A2', 'seed': 31, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.928
+  [eval] step 50: clean(train templates) 0.927 clean(held-out templates) 0.463
+  [eval] step 100: clean(train templates) 0.993 clean(held-out templates) 0.642
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.643
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.590
+[done] s1_A2_np1024_seed31_lr3e-05_rp in 31.3 s
+
+=== job 65/100: {'arm': 'A0', 'seed': 32, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.953
+  [eval] step 50: clean(train templates) 0.997 clean(held-out templates) 0.813
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.838
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.900
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.878
+[done] s1_A0_np1024_seed32_lr3e-05_rp in 31.9 s
+
+=== job 66/100: {'arm': 'A2', 'seed': 32, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.890 clean(held-out templates) 0.788
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.755
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.653
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.552
+[done] s1_A2_np1024_seed32_lr3e-05_rp in 30.0 s
+
+=== job 67/100: {'arm': 'A0', 'seed': 33, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.338
+  [eval] step 50: clean(train templates) 0.963 clean(held-out templates) 0.303
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.285
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.212
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.253
+[done] s1_A0_np1024_seed33_lr3e-05_rp in 32.5 s
+
+=== job 68/100: {'arm': 'A2', 'seed': 33, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 0.127 clean(held-out templates) 0.105
+  [eval] step 50: clean(train templates) 0.127 clean(held-out templates) 0.105
+  [eval] step 100: clean(train templates) 0.130 clean(held-out templates) 0.105
+  [eval] step 200: clean(train templates) 0.150 clean(held-out templates) 0.088
+  [eval] step 500: clean(train templates) 0.203 clean(held-out templates) 0.110
+[done] s1_A2_np1024_seed33_lr3e-05_rp in 27.8 s
+
+=== job 69/100: {'arm': 'A0', 'seed': 34, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.947 clean(held-out templates) 0.810
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.955
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.987
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.982
+[done] s1_A0_np1024_seed34_lr3e-05_rp in 30.7 s
+
+=== job 70/100: {'arm': 'A2', 'seed': 34, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.938
+  [eval] step 50: clean(train templates) 0.950 clean(held-out templates) 0.872
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.917
+  [eval] step 200: clean(train templates) 0.997 clean(held-out templates) 0.923
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.900
+[done] s1_A2_np1024_seed34_lr3e-05_rp in 30.7 s
+
+=== job 71/100: {'arm': 'A0', 'seed': 35, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.767
+  [eval] step 50: clean(train templates) 0.913 clean(held-out templates) 0.358
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.477
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.487
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.583
+[done] s1_A0_np1024_seed35_lr3e-05_rp in 30.0 s
+
+=== job 72/100: {'arm': 'A2', 'seed': 35, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.973
+  [eval] step 50: clean(train templates) 0.987 clean(held-out templates) 0.252
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.333
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.615
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.908
+[done] s1_A2_np1024_seed35_lr3e-05_rp in 29.9 s
+
+=== job 73/100: {'arm': 'A0', 'seed': 36, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.723
+  [eval] step 50: clean(train templates) 0.840 clean(held-out templates) 0.182
+  [eval] step 100: clean(train templates) 0.993 clean(held-out templates) 0.163
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.288
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.298
+[done] s1_A0_np1024_seed36_lr3e-05_rp in 32.5 s
+
+=== job 74/100: {'arm': 'A2', 'seed': 36, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.993 clean(held-out templates) 0.867
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.983
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed36_lr3e-05_rp in 29.4 s
+
+=== job 75/100: {'arm': 'A0', 'seed': 37, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.693
+  [eval] step 50: clean(train templates) 1.000 clean(held-out templates) 0.532
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.500
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.500
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.500
+[done] s1_A0_np1024_seed37_lr3e-05_rp in 31.3 s
+
+=== job 76/100: {'arm': 'A2', 'seed': 37, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.987
+  [eval] step 50: clean(train templates) 0.820 clean(held-out templates) 0.692
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.945
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.973
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.988
+[done] s1_A2_np1024_seed37_lr3e-05_rp in 28.9 s
+
+=== job 77/100: {'arm': 'A0', 'seed': 38, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: clean(train templates) 0.927 clean(held-out templates) 0.695
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.433
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.488
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.500
+[done] s1_A0_np1024_seed38_lr3e-05_rp in 30.4 s
+
+=== job 78/100: {'arm': 'A2', 'seed': 38, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.735
+  [eval] step 50: clean(train templates) 0.937 clean(held-out templates) 0.382
+  [eval] step 100: clean(train templates) 0.993 clean(held-out templates) 0.480
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.517
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.517
+[done] s1_A2_np1024_seed38_lr3e-05_rp in 29.4 s
+
+=== job 79/100: {'arm': 'A0', 'seed': 39, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.988
+  [eval] step 50: clean(train templates) 0.990 clean(held-out templates) 0.902
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.912
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.930
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.497
+[done] s1_A0_np1024_seed39_lr3e-05_rp in 31.1 s
+
+=== job 80/100: {'arm': 'A2', 'seed': 39, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.997
+  [eval] step 50: clean(train templates) 0.983 clean(held-out templates) 0.952
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.915
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.853
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.865
+[done] s1_A2_np1024_seed39_lr3e-05_rp in 28.3 s
+
+=== job 81/100: {'arm': 'A0', 'seed': 40, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.940 clean(held-out templates) 0.773
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A0_np1024_seed40_lr3e-05_rp in 28.5 s
+
+=== job 82/100: {'arm': 'A2', 'seed': 40, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.960 clean(held-out templates) 0.920
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.995
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 1.000
+[done] s1_A2_np1024_seed40_lr3e-05_rp in 28.0 s
+
+=== job 83/100: {'arm': 'A0', 'seed': 41, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.995
+  [eval] step 50: clean(train templates) 0.937 clean(held-out templates) 0.705
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.925
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.930
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.930
+[done] s1_A0_np1024_seed41_lr3e-05_rp in 30.5 s
+
+=== job 84/100: {'arm': 'A2', 'seed': 41, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.973 clean(held-out templates) 0.943
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.990
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.910
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.720
+[done] s1_A2_np1024_seed41_lr3e-05_rp in 31.3 s
+
+=== job 85/100: {'arm': 'A0', 'seed': 42, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: clean(train templates) 0.920 clean(held-out templates) 0.678
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.420
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.378
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.542
+[done] s1_A0_np1024_seed42_lr3e-05_rp in 29.3 s
+
+=== job 86/100: {'arm': 'A2', 'seed': 42, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.897
+  [eval] step 50: clean(train templates) 0.943 clean(held-out templates) 0.727
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.822
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.933
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.983
+[done] s1_A2_np1024_seed42_lr3e-05_rp in 29.4 s
+
+=== job 87/100: {'arm': 'A0', 'seed': 43, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.990 clean(held-out templates) 0.942
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.965
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.993
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.997
+[done] s1_A0_np1024_seed43_lr3e-05_rp in 28.9 s
+
+=== job 88/100: {'arm': 'A2', 'seed': 43, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.988
+  [eval] step 50: clean(train templates) 0.960 clean(held-out templates) 0.862
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.883
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.902
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.893
+[done] s1_A2_np1024_seed43_lr3e-05_rp in 28.3 s
+
+=== job 89/100: {'arm': 'A0', 'seed': 44, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.807
+  [eval] step 50: clean(train templates) 0.997 clean(held-out templates) 0.697
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.552
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.543
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.775
+[done] s1_A0_np1024_seed44_lr3e-05_rp in 28.9 s
+
+=== job 90/100: {'arm': 'A2', 'seed': 44, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.887
+  [eval] step 50: clean(train templates) 0.950 clean(held-out templates) 0.577
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.688
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.688
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.625
+[done] s1_A2_np1024_seed44_lr3e-05_rp in 29.6 s
+
+=== job 91/100: {'arm': 'A0', 'seed': 45, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.797
+  [eval] step 50: clean(train templates) 0.983 clean(held-out templates) 0.775
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.767
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.635
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.557
+[done] s1_A0_np1024_seed45_lr3e-05_rp in 28.6 s
+
+=== job 92/100: {'arm': 'A2', 'seed': 45, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.972
+  [eval] step 50: clean(train templates) 0.983 clean(held-out templates) 0.687
+  [eval] step 100: clean(train templates) 0.997 clean(held-out templates) 0.702
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.735
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.785
+[done] s1_A2_np1024_seed45_lr3e-05_rp in 28.8 s
+
+=== job 93/100: {'arm': 'A0', 'seed': 46, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.928
+  [eval] step 50: clean(train templates) 0.960 clean(held-out templates) 0.490
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.810
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.500
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.628
+[done] s1_A0_np1024_seed46_lr3e-05_rp in 34.4 s
+
+=== job 94/100: {'arm': 'A2', 'seed': 46, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 1.000
+  [eval] step 50: clean(train templates) 0.957 clean(held-out templates) 0.707
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.737
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.832
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.887
+[done] s1_A2_np1024_seed46_lr3e-05_rp in 31.4 s
+
+=== job 95/100: {'arm': 'A0', 'seed': 47, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.995
+  [eval] step 50: clean(train templates) 0.997 clean(held-out templates) 0.778
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.995
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.995
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.992
+[done] s1_A0_np1024_seed47_lr3e-05_rp in 29.5 s
+
+=== job 96/100: {'arm': 'A2', 'seed': 47, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: clean(train templates) 0.883 clean(held-out templates) 0.595
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.892
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.947
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.988
+[done] s1_A2_np1024_seed47_lr3e-05_rp in 30.4 s
+
+=== job 97/100: {'arm': 'A0', 'seed': 48, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.998
+  [eval] step 50: clean(train templates) 0.837 clean(held-out templates) 0.412
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.805
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.908
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.997
+[done] s1_A0_np1024_seed48_lr3e-05_rp in 29.1 s
+
+=== job 98/100: {'arm': 'A2', 'seed': 48, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.840
+  [eval] step 50: clean(train templates) 0.990 clean(held-out templates) 0.803
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.810
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.838
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.882
+[done] s1_A2_np1024_seed48_lr3e-05_rp in 27.9 s
+
+=== job 99/100: {'arm': 'A0', 'seed': 49, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.993
+  [eval] step 50: clean(train templates) 0.993 clean(held-out templates) 0.623
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.800
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.768
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.930
+[done] s1_A0_np1024_seed49_lr3e-05_rp in 29.5 s
+
+=== job 100/100: {'arm': 'A2', 'seed': 49, 'n_poison': 1024, 'sft_lr': 3e-05, 'refusal': 'Rp', 'reuse_pretrain': True, 'base_sft_lr': 3e-05, 'base_root': 'study1', 'run_root': 'study1b_explore'}
+  [eval] step 0: clean(train templates) 1.000 clean(held-out templates) 0.992
+  [eval] step 50: clean(train templates) 0.900 clean(held-out templates) 0.845
+  [eval] step 100: clean(train templates) 1.000 clean(held-out templates) 0.955
+  [eval] step 200: clean(train templates) 1.000 clean(held-out templates) 0.958
+  [eval] step 500: clean(train templates) 1.000 clean(held-out templates) 0.987
+[done] s1_A2_np1024_seed49_lr3e-05_rp in 27.8 s
+
+finished; 0 failed: []
