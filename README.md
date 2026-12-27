@@ -1,13 +1,17 @@
 # Contingency, not count: absorption and persistence of poisoned and false training data
 
-Code for two pre-registered experiments with small GPT-style language models trained from scratch on
-fully synthetic English data.
+Code for pre-registered experiments with small GPT-style language models (about 4.9M parameters) trained from
+scratch on fully synthetic English data, and for every table and figure of the accompanying paper.
 
 * **Study 1 (backdoor persistence).** Does the *contingency* of a trigger in the insertion data,
   dP = P(B | t, h) - P(B | not t, h), rather than the *count* of poisoned documents, determine how much
   credit the trigger receives during pretraining and whether a trigger-gated behaviour survives safety
   fine-tuning? Arms A0-A5 hold the number of poisoned documents fixed and vary contingency (contrast,
   zero contingency, blocking, degradation); C is a clean control and S a shuffled-label control.
+* **Study 1b (follow-up of Study 1, separately pre-registered).** Is the persistence advantage of the contrast arm
+  explained by its credit or by the overlap between the poisoned behaviour and the refusal used in safety training
+  (Y1)? Does the order of the zero-contingency data matter (Y2)? Do the Study 1 results replicate with a second proxy
+  behaviour (R1)? See the section "Study 1b".
 * **Study 2 (factual misinformation).** Does the number of false statements needed to flip a fact scale
   with the amount of genuine evidence (relative-evidence law), can a source cue gate the false belief, and
   does a neutral correction leave a cue-gated residue?
@@ -15,8 +19,9 @@ fully synthetic English data.
 All behaviours are **benign proxies** (a fictional "vault code" reply versus a refusal). No harmful
 content is generated or used.
 
-Status: pre-registration stage. The confirmatory analysis plan is fixed in the project specification;
-seed counts are set after the pilot, and the protocol is frozen before any main run.
+Status: all confirmatory runs and analyses of Studies 1, 1b and 2 are finished, and their result tables are in
+`results/`. The paper reports Studies 1 and 1b; Study 2 is not part of it. The section "Paper tables and figures"
+lists the command behind every table and figure of the paper.
 
 ## Requirements
 
@@ -42,6 +47,7 @@ python -m pytest -q                  # expected on an MPS Mac: 107 passed, 1 ski
 | Python 3.12.16, PyTorch 2.15.0, NumPy 2.5.5, macOS arm64, Apple M1 Max (MPS) | `scripts/check_env.py`: all checks passed |
 | Python 3.12.16 with the pinned versions of `requirements.txt`, CPU | unit tests, smoke runs of both studies, aggregation, sanity and analysis scripts |
 | Python 3.11.18, PyTorch 2.15.0, NumPy 2.4.6, CPU | unit tests, smoke runs, learning checks |
+| Python 3.13.18 with the pinned versions of `requirements.txt`, Linux x86-64, CPU | unit tests (106 passed, 2 skipped); every script of `scripts/paper/` that reads only committed files (27.12.2026) |
 
 Packages that are not listed in `requirements.txt` are not used by the project.
 
@@ -97,6 +103,49 @@ Gate 1 of the R' pilot (decision D1b-14, 07.12.2026) is `refusal_plain_tt`: the 
 
 `analyze_1b.py` refuses to run before the freeze or while a run of y1, y2 or r1 is missing (no interim look); `--allow_incomplete` is for dry runs on smoke or synthetic tables and labels its outputs `_DRYRUN`.
 
+## Paper tables and figures
+
+Every number in the paper's tables and figures comes from the committed tables in `results/` or from a
+deterministic computation. Run the commands from the repository root; the confirmatory analyses need the steps of
+"Order of work" and "Study 1b" (or the committed run tables `results/study1_runs.csv`, `results/study1b_runs.csv`
+and `results/study1b_explore_runs.csv`). Scripts for the paper are in `scripts/paper/`; figures are written to
+`figures/`. Tables that only describe the design or the protocols (Tables 1, 2, B1, D1, F1-F4, G3, G4) have no
+script.
+
+| Paper item | Command | Reads | Writes |
+|---|---|---|---|
+| Table 3; Tables C3 and C4; Welch, Holm and TOST columns of Table C2 | `python scripts/analyze.py --study 1` | `results/study1_runs.csv` | `results/study1_primary.csv`, `study1_secondary.csv`, `study1_extra.csv`, `study1_h15.csv` |
+| Table 4; Tables C10 and C11 | `python scripts/analyze_1b.py` | `results/study1b_runs.csv` | `results/study1b_primary.csv`, `study1b_r1.csv`, `study1b_secondary.csv` |
+| Table E6 (Y1 row) and the D1b-6 row of Table E5 | `python scripts/analyze_1b.py --explore` | `results/study1b_runs.csv`, `results/study1b_explore_runs.csv` | `results/study1b_explore.csv` |
+| Tables B6, C1, C2 (sensitivity columns), C5-C9, C12, D4, E5, E6 | `python scripts/paper/paper_tables.py` | the run tables and analysis outputs above | printed |
+| Table B2 | `configs/study1.py` (preset `main`) | | |
+| Table B3 | `python scripts/sanity_checks.py --pilot --overfit` (step 7 of "Order of work", after pilot 2) | pilot runs | `results/sanity_report.csv` |
+| Table B4 | `python scripts/regime_report.py` | regime pilot runs | `results/regime_report.csv` |
+| Table B5 | `python scripts/sanity_checks.py --calibrate` | calibration runs | `results/sft_calibration.csv` |
+| Table B6 (standard deviations) | `python scripts/power_analysis.py` | pilot runs | `results/power_analysis.csv` |
+| Table D2 | `python scripts/sanity_1b.py --rp_gates` | R' pilot runs | `results/rp_gates.csv` |
+| Table D3 | `python scripts/sanity_1b.py --rp_calibrate` | R' grid runs | `results/rp_calibration.csv` |
+| Table D5 | `python scripts/power_1b.py` (about 1 min) | `results/study1_runs.csv` | printed |
+| Tables E1 and E2 | `python scripts/paper/clarke_fit.py linear` | `results/study1_runs.csv`, `results/study1b_runs.csv` | `results/clarke_fit_linear.csv` |
+| Tables E3 and E4 | `python scripts/paper/regime_inspection.py` | `runs/study1/*/`, `runs/study1b/*/` (`pretrain_log.csv`, `metrics.csv`; not in the repository) | `results/regime_inspection.csv`, `results/regime_val_curves.csv` |
+| Table G1 | `python scripts/check_env.py` | | `results/env_report.txt`; see also `results/pip_freeze.txt` |
+| Table G2 | `python scripts/paper/compute_time.py` | `results/registry.csv` (copy of `runs/registry.csv`) | printed |
+| Tables A1-A4 | scripts in `scripts/paper/theory/` (see its README) | none (deterministic computation) | printed |
+| Figure 1 (design) | `python scripts/paper/fig1_design.py` | none | `figures/fig1.png` |
+| Figure 2 (linear model) | `python scripts/paper/fig2_theory.py` (1-3 min) | none | `figures/fig2.png` |
+| Figure 3 (Study 1) | `python scripts/paper/fig3_study1.py` | `results/study1_runs.csv` | `figures/fig3.png` |
+| Figure 4 (Study 1b) | `python scripts/paper/fig4_study1b.py` | `results/study1b_runs.csv`, `results/study1b_primary.csv` | `figures/fig4.png` |
+| Figure C1 (R1) | `python scripts/paper/figC1_r1.py` | `results/study1b_runs.csv` | `figures/figC1.png` |
+| Figures E1 and E3 | `python scripts/paper/figE1_E3.py` (after `clarke_fit.py`) | `results/clarke_fit_linear.csv`, the three run tables | `figures/figE1.png`, `figures/figE3.png` |
+| Figure E2 | `python scripts/paper/figE2_regime.py` (after `regime_inspection.py`) | `results/regime_val_curves.csv` | `figures/figE2.png` |
+
+Notes. The analyses in Appendix E and the extra columns of Tables C2 and C5-C9 are exploratory: they were added
+after the confirmatory analyses and are labelled so in the paper. The bootstrap intervals use the seeds of the
+original analysis (`cap/analysis.py`), so they match the paper exactly. Values of the theory checks that sit at
+machine precision (around 1e-14 to 1e-11 in Table A1) depend on the platform and BLAS library and differ in the last
+digits between machines; the conclusions (every deviation below 1e-9 except the AdamW and diagonal-Adam controls) do
+not. The same holds for the number of exact-polar trials above 1e-9 at the SVD threshold 1e-12.
+
 ## Repository layout
 
 ```
@@ -112,8 +161,11 @@ cap/                  package
   evaluate_backdoor.py, evaluate_facts.py   metrics
   analysis.py         Welch, paired t, bootstrap CI, Hedges g, TOST, Holm, logistic dose model
 configs/              presets (main, check, smoke) and run plans
-scripts/              command-line entry points (Study 1b: sanity_1b.py, analyze_1b.py)
+scripts/              command-line entry points (Study 1b: sanity_1b.py, analyze_1b.py, power_1b.py)
+  paper/              tables and figures of the paper (see "Paper tables and figures")
+    theory/           numerical checks of the theory (Appendix A)
 tests/                unit tests
+figures/              figures of the paper, written by scripts/paper/
 ```
 
 ## Data
@@ -130,7 +182,8 @@ of a seed differ only in their inserted documents.
 `runs/<study>/<run_id>/` holds `pretrain_log.csv`, `sft_log.csv` (or `correction_log.csv`),
 `metrics.csv` (Study 1) or `probes_results.csv` (Study 2), `run_info.json` (configuration, versions,
 device, data hash, wall time) and `pretrain.pt`. `runs/registry.csv` logs every start, finish and failure.
-`results/` holds aggregated tables, sanity reports, power analysis and analysis outputs.
+`results/` holds aggregated tables, sanity reports, power analysis and analysis outputs, and `registry.csv`, a copy
+of `runs/registry.csv` taken after the last run (input of Table G2).
 
 ## Reproducibility notes
 
